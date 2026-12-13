@@ -2,7 +2,7 @@ export type ShapeId = 'hex' | 'square' | 'triangle' | 'carpet' | 'pentagon' | 'p
 
 export type SquareScheme = 'classic' | 'reading' | 'base0'
 
-export type ColorMode = 'capture' | 'length' | 'index' | 'binary'
+export type ColorMode = 'capture' | 'length' | 'index' | 'binary' | 'distance'
 
 export type PaletteId = 'obsidian' | 'neon' | 'viridis' | 'magma' | 'mono'
 
