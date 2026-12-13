@@ -41,7 +41,7 @@ export type RenderParams = {
 const FRAME_MS = 11
 
 function dprOf(): number {
-  return Math.min(2, window.devicePixelRatio || 1)
+  return Math.min(3, window.devicePixelRatio || 1)
 }
 
 function prepare(canvas: HTMLCanvasElement, cssW: number, cssH: number): CanvasRenderingContext2D {

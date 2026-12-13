@@ -78,6 +78,7 @@ export function App() {
   const [palette, setPalette] = useState<PaletteId>('obsidian')
   const [invert, setInvert] = useState(false)
   const [theme, setTheme] = useState<ThemeName>(readTheme)
+  const [panelOpen, setPanelOpen] = useState(true)
   const [hover, setHover] = useState<string | null>(null)
   const [locked, setLocked] = useState<string | null>(null)
   const [stats, setStats] = useState<RenderStats>(() => emptyStats('hex', initial.depth))
@@ -152,6 +153,18 @@ export function App() {
     })
   }
 
+  function resetExperiment() {
+    const preset = PRESETS[shape][0]
+    setPattern(resolvePattern(preset, shape, scheme))
+    setPresetId(preset.id)
+    setDepth(SHAPES[shape].defaultDepth)
+    setMode('capture')
+    setPalette('obsidian')
+    setInvert(false)
+    setLocked(null)
+    setHover(null)
+  }
+
   function exportPng() {
     const canvas = canvasRef.current
     if (!canvas || !stats.done) return
@@ -176,7 +189,7 @@ export function App() {
   const progress = stats.cells > 0 ? stats.processed / stats.cells : 0
 
   return (
-    <div className="app">
+    <div className={panelOpen ? 'app' : 'app panel-closed'}>
       <header className="topbar">
         <div className="brand">
           <svg className="logo" viewBox="0 0 32 32" aria-hidden="true">
@@ -188,18 +201,77 @@ export function App() {
           </div>
         </div>
         <div className="top-actions">
+          <button
+            type="button"
+            aria-pressed={panelOpen}
+            onClick={() => setPanelOpen((open) => !open)}
+            title={panelOpen ? 'Hide the control panel so the canvas can use the full window' : 'Show the control panel'}
+            aria-label={panelOpen ? 'Hide controls' : 'Show controls'}
+          >
+            Controls
+          </button>
           <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
             {theme === 'dark' ? 'Light' : 'Dark'}
           </button>
-          <button type="button" className="primary" onClick={exportPng} disabled={!stats.done}>
+          <button type="button" className="primary" onClick={exportPng} disabled={!stats.done} title="Download the fractal as a PNG">
             Export PNG
           </button>
         </div>
       </header>
 
       <aside className="side">
+        <section className="regex-block">
+          <div className="section-head">
+            <h2>
+              <label htmlFor="regex-pattern">Regex</label>
+            </h2>
+            <button type="button" onClick={resetExperiment} title="Restore this shape’s example, default depth, and color. Numbering stays as it is.">
+              Reset
+            </button>
+          </div>
+          <p className="help">JavaScript syntax, tested against each cell’s address. Add ^ and $ to cover the whole address.</p>
+          <input
+            id="regex-pattern"
+            value={pattern}
+            onChange={(event) => onPattern(event.target.value)}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            aria-invalid={compiled.ok ? undefined : true}
+            aria-describedby={compiled.ok ? 'regex-hint' : 'regex-error'}
+            placeholder="(.)\1"
+          />
+          {compiled.ok ? (
+            <p id="regex-hint" className="meta">
+              {compiled.flags ? `Flags: ${compiled.flags}. ` : ''}
+              {activePreset ? activePreset.blurb : 'Editing freely. Pick an example below to start again.'}
+            </p>
+          ) : (
+            <p id="regex-error" className="error" role="alert">
+              Invalid pattern. {compiled.error}
+            </p>
+          )}
+          <p className="examples-label">Examples</p>
+          <div className="presets">
+            {PRESETS[shape].map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className={preset.id === presetId ? 'preset on' : 'preset'}
+                aria-pressed={preset.id === presetId}
+                title={preset.blurb}
+                onClick={() => applyPreset(preset)}
+              >
+                <span>{preset.name}</span>
+                <code>{resolvePattern(preset, shape, scheme)}</code>
+              </button>
+            ))}
+          </div>
+        </section>
+
         <section>
           <h2>Shape</h2>
+          <p className="help">Choose how the plane is subdivided. The diagram shows which digit is which.</p>
           <div className="shape-grid" role="group" aria-label="Geometric subdivision">
             {SHAPE_ORDER.map((id) => {
               const item = SHAPES[id]
@@ -224,10 +296,32 @@ export function App() {
               <p>{info.caption}</p>
             </div>
           </div>
+          {shape === 'square' && (
+            <div className="numbering">
+              <h3>Numbering</h3>
+              <div className="seg" role="radiogroup" aria-label="Quadrant numbering">
+                {(Object.keys(SQUARE_SCHEMES) as SquareScheme[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={scheme === id}
+                    className={scheme === id ? 'on' : ''}
+                    onClick={() => onScheme(id)}
+                  >
+                    <span>{SQUARE_SCHEMES[id].label}</span>
+                    <small>{SQUARE_SCHEMES[id].hint}</small>
+                  </button>
+                ))}
+              </div>
+              <p className="meta">Active presets follow the numbering. A custom pattern keeps its text.</p>
+            </div>
+          )}
         </section>
 
         <section>
           <h2>Depth</h2>
+          <p className="help">Each step splits every cell again. Higher depth means more cells and a finer picture.</p>
           <div className="depth-row">
             <button
               type="button"
@@ -262,72 +356,9 @@ export function App() {
           </p>
         </section>
 
-        {shape === 'square' && (
-          <section>
-            <h2>Numbering</h2>
-            <div className="seg" role="radiogroup" aria-label="Quadrant numbering">
-              {(Object.keys(SQUARE_SCHEMES) as SquareScheme[]).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={scheme === id}
-                  className={scheme === id ? 'on' : ''}
-                  onClick={() => onScheme(id)}
-                >
-                  <span>{SQUARE_SCHEMES[id].label}</span>
-                  <small>{SQUARE_SCHEMES[id].hint}</small>
-                </button>
-              ))}
-            </div>
-            <p className="meta">Active presets follow the numbering. A custom pattern keeps its text.</p>
-          </section>
-        )}
-
-        <section className="regex-block">
-          <h2>
-            <label htmlFor="regex-pattern">Regular expression</label>
-          </h2>
-          <input
-            id="regex-pattern"
-            value={pattern}
-            onChange={(event) => onPattern(event.target.value)}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            aria-invalid={compiled.ok ? undefined : true}
-            aria-describedby={compiled.ok ? 'regex-hint' : 'regex-error'}
-            placeholder="(.)\1"
-          />
-          {compiled.ok ? (
-            <p id="regex-hint" className="meta">
-              JavaScript syntax. Add ^ and $ to cover the whole address.
-              {compiled.flags ? ` Flags: ${compiled.flags}.` : ''}
-            </p>
-          ) : (
-            <p id="regex-error" className="error" role="alert">
-              {compiled.error}
-            </p>
-          )}
-          {activePreset && <p className="blurb">{activePreset.blurb}</p>}
-          <div className="presets">
-            {PRESETS[shape].map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className={preset.id === presetId ? 'on' : ''}
-                aria-pressed={preset.id === presetId}
-                title={preset.blurb}
-                onClick={() => applyPreset(preset)}
-              >
-                {preset.name}
-              </button>
-            ))}
-          </div>
-        </section>
-
         <section>
           <h2>Color</h2>
+          <p className="help">How a match turns into a color. Invert paints the cells that fail the pattern.</p>
           <div className="modes" role="radiogroup" aria-label="Color mode">
             {MODES.map((item) => (
               <button
@@ -371,62 +402,63 @@ export function App() {
       </aside>
 
       <main className="stage">
-        <Stage
-          shape={shape}
-          depth={depth}
-          scheme={scheme}
-          re={re}
-          mode={mode}
-          palette={palette}
-          invert={invert}
-          theme={theme}
-          stageColor={colors.stage}
-          locked={locked}
-          onLock={setLocked}
-          onHover={setHover}
-          onStats={setStats}
-          rendering={!stats.done && compiled.ok}
-          progress={progress}
-          canvasRef={canvasRef}
-        />
-      </main>
-
-      <footer className="foot">
-        <Inspector
-          address={shown}
-          locked={locked !== null}
-          inspection={inspection}
-          invalid={!compiled.ok}
-          onRelease={() => setLocked(null)}
-        />
-        <div className="stats" aria-label="Render statistics">
-          <span>
-            <b>{stats.cells.toLocaleString('en-US')}</b> cells
-          </span>
-          <span>
-            <b>{stats.matches.toLocaleString('en-US')}</b> matches
-          </span>
-          <span title={stats.done ? 'Share of all cells' : 'Share of cells evaluated so far'}>
-            <b>{percent}</b>
-          </span>
-          <span>
-            {stats.done ? (
-              <>
-                <b>{formatMs(stats.ms)}</b> ms
-              </>
-            ) : compiled.ok ? (
-              <em className="live">rendering</em>
-            ) : (
-              <em>paused</em>
-            )}
-          </span>
+        <div className="canvas-frame" style={{ background: colors.stage }}>
+          <Stage
+            shape={shape}
+            depth={depth}
+            scheme={scheme}
+            re={re}
+            mode={mode}
+            palette={palette}
+            invert={invert}
+            theme={theme}
+            stageColor={colors.stage}
+            locked={locked}
+            onLock={setLocked}
+            onHover={setHover}
+            onStats={setStats}
+            rendering={!stats.done && compiled.ok}
+            progress={progress}
+            canvasRef={canvasRef}
+          />
+          <div className="readout">
+            <Inspector
+              address={shown}
+              locked={locked !== null}
+              inspection={inspection}
+              invalid={!compiled.ok}
+              onRelease={() => setLocked(null)}
+            />
+            <div className="stats" aria-label="Render statistics">
+              <span>
+                <b>{stats.cells.toLocaleString('en-US')}</b> cells
+              </span>
+              <span>
+                <b>{stats.matches.toLocaleString('en-US')}</b> matches
+              </span>
+              <span title={stats.done ? 'Share of all cells' : 'Share of cells evaluated so far'}>
+                <b>{percent}</b>
+              </span>
+              <span>
+                {stats.done ? (
+                  <>
+                    <b>{formatMs(stats.ms)}</b> ms
+                  </>
+                ) : compiled.ok ? (
+                  <em className="live">rendering</em>
+                ) : (
+                  <em>paused</em>
+                )}
+              </span>
+            </div>
+          </div>
+          <p className="sr-only" role="status">
+            {stats.done
+              ? `${stats.matches.toLocaleString('en-US')} of ${stats.cells.toLocaleString('en-US')} cells match, rendered in ${Math.round(stats.ms)} milliseconds.`
+              : ''}
+          </p>
         </div>
-        <p className="sr-only" role="status">
-          {stats.done
-            ? `${stats.matches.toLocaleString('en-US')} of ${stats.cells.toLocaleString('en-US')} cells match, rendered in ${Math.round(stats.ms)} milliseconds.`
-            : ''}
-        </p>
-      </footer>
+      </main>
     </div>
   )
 }

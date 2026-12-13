@@ -4,30 +4,38 @@ export type MathView = { kind: 'math'; ox: number; oy: number; scale: number }
 export type GridView = { kind: 'grid'; ox: number; oy: number; cell: number; n: number }
 export type View = MathView | GridView
 
+/** Pixels kept clear at the bottom of the canvas for the address readout. */
+function drawingBox(cssW: number, cssH: number) {
+  const reserve = Math.min(84, cssH * 0.1)
+  return { w: cssW, h: Math.max(1, cssH - reserve) }
+}
+
 export function fitBounds(bounds: Bounds, cssW: number, cssH: number): MathView {
-  const pad = 0.07
+  const pad = 0.06
+  const box = drawingBox(cssW, cssH)
   const bw = Math.max(1e-9, bounds.maxX - bounds.minX)
   const bh = Math.max(1e-9, bounds.maxY - bounds.minY)
-  const scale = Math.min((cssW * (1 - 2 * pad)) / bw, (cssH * (1 - 2 * pad)) / bh)
+  const scale = Math.min((box.w * (1 - 2 * pad)) / bw, (box.h * (1 - 2 * pad)) / bh)
   const cx = (bounds.minX + bounds.maxX) / 2
   const cy = (bounds.minY + bounds.maxY) / 2
   return {
     kind: 'math',
-    ox: cssW / 2 - cx * scale,
-    oy: cssH / 2 + cy * scale,
+    ox: box.w / 2 - cx * scale,
+    oy: box.h / 2 + cy * scale,
     scale,
   }
 }
 
 export function fitGrid(n: number, cssW: number, cssH: number): GridView {
-  const pad = 0.06
-  const fit = Math.min(cssW * (1 - 2 * pad), cssH * (1 - 2 * pad)) / n
+  const pad = 0.05
+  const box = drawingBox(cssW, cssH)
+  const fit = Math.min(box.w * (1 - 2 * pad), box.h * (1 - 2 * pad)) / n
   const cell = fit >= 1 ? Math.floor(fit) : Math.max(fit, 0)
   const dest = cell * n
   return {
     kind: 'grid',
-    ox: (cssW - dest) / 2,
-    oy: (cssH - dest) / 2,
+    ox: (box.w - dest) / 2,
+    oy: (box.h - dest) / 2,
     cell,
     n,
   }
