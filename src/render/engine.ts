@@ -140,13 +140,13 @@ export function paintHighlight(
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
     draw()
-    ctx.fillStyle = opts.theme === 'dark' ? 'rgba(143, 180, 255, 0.5)' : 'rgba(36, 81, 200, 0.3)'
+    ctx.fillStyle = opts.theme === 'dark' ? 'rgba(235, 235, 235, 0.45)' : 'rgba(24, 24, 27, 0.3)'
     ctx.fill()
     ctx.lineWidth = 5
     ctx.strokeStyle = opts.theme === 'dark' ? 'rgba(0,0,0,0.82)' : 'rgba(255,255,255,0.96)'
     ctx.stroke()
     ctx.lineWidth = 2.25
-    ctx.strokeStyle = opts.theme === 'dark' ? '#c9dcff' : '#1d3f9e'
+    ctx.strokeStyle = opts.theme === 'dark' ? '#ffffff' : '#18181b'
     ctx.stroke()
     ctx.restore()
   }
