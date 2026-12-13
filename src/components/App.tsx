@@ -88,7 +88,6 @@ export function App() {
   const [palette, setPalette] = useState<PaletteId>(DEFAULT_PALETTE)
   const [invert, setInvert] = useState(false)
   const [theme, setTheme] = useState<ThemeName>(readTheme)
-  const [panelOpen, setPanelOpen] = useState(true)
   const [hover, setHover] = useState<string | null>(null)
   const [locked, setLocked] = useState<string | null>(null)
   const [stats, setStats] = useState<RenderStats>(() => emptyStats('hex', initial.depth))
@@ -211,7 +210,7 @@ export function App() {
   const progress = stats.cells > 0 ? stats.processed / stats.cells : 0
 
   return (
-    <div className={panelOpen ? 'app' : 'app panel-closed'}>
+    <div className="app">
       <header className="topbar">
         <div className="brand">
           <svg className="logo" viewBox="0 0 32 32" aria-hidden="true">
@@ -223,15 +222,6 @@ export function App() {
           </div>
         </div>
         <div className="top-actions">
-          <button
-            type="button"
-            aria-pressed={panelOpen}
-            onClick={() => setPanelOpen((open) => !open)}
-            title={panelOpen ? 'Hide the control panel so the canvas can use the full window' : 'Show the control panel'}
-            aria-label={panelOpen ? 'Hide controls' : 'Show controls'}
-          >
-            Controls
-          </button>
           <Gallery palette={palette} theme={theme} onLoad={loadGallery} />
           <AboutMenu />
           <SettingsMenu
