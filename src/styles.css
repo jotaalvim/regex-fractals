@@ -233,16 +233,30 @@ button.texty {
 
 .diagram { width: 108px; height: 108px; display: block; }
 
-.numbering { margin-top: 14px; }
-.numbering h3 {
-  margin: 0 0 8px;
-  font-family: var(--heading);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--faint);
+.numbering-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
 }
+.numbering-row.is-off { opacity: 0.55; }
+.quad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.quad span {
+  display: grid;
+  place-items: center;
+  background: var(--chip);
+}
+.quad span:nth-child(odd) { background: var(--bg-elev-2); }
 .diagram text {
   fill: var(--text);
   font-family: var(--sans);
@@ -540,7 +554,9 @@ button.texty {
   top: calc(100% + 8px);
   right: 0;
   z-index: 20;
-  width: min(300px, calc(100vw - 24px));
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
   padding: 14px;
   border: 1px solid var(--line-strong);
   border-radius: 16px;
@@ -563,8 +579,12 @@ button.texty {
 .settings-pop .palette .check { margin-left: auto; font-weight: 600; }
 .settings-pop .invert { padding-top: 12px; border-top: 1px solid var(--line); }
 .settings-pop .theme-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.settings-pop .invert + .settings-label { margin-top: 14px; }
+.settings-pop .invert + .settings-label,
+.settings-pop .theme-choice + .settings-label { margin-top: 14px; }
 .settings-pop .theme-choice button { border-radius: 12px; text-align: center; }
+.settings-pop .seg button { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.settings-pop .seg small { font-family: var(--mono); font-size: 0.75rem; opacity: 0.8; }
+.settings-pop .numbering-row + .meta { margin-top: 8px; }
 
 .about-pop { width: min(360px, calc(100vw - 24px)); }
 

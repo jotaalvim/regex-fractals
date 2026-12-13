@@ -225,6 +225,9 @@ export function App() {
             onInvert={setInvert}
             theme={theme}
             onTheme={setTheme}
+            shape={shape}
+            scheme={scheme}
+            onScheme={onScheme}
           />
           <button type="button" className="primary" onClick={exportPng} disabled={!stats.done} title="Download the fractal as a PNG">
             Export PNG
@@ -309,27 +312,6 @@ export function App() {
               <p>{info.caption}</p>
             </div>
           </div>
-          {shape === 'square' && (
-            <div className="numbering">
-              <h3>Numbering</h3>
-              <div className="seg" role="radiogroup" aria-label="Quadrant numbering">
-                {(Object.keys(SQUARE_SCHEMES) as SquareScheme[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={scheme === id}
-                    className={scheme === id ? 'on' : ''}
-                    onClick={() => onScheme(id)}
-                  >
-                    <span>{SQUARE_SCHEMES[id].label}</span>
-                    <small>{SQUARE_SCHEMES[id].hint}</small>
-                  </button>
-                ))}
-              </div>
-              <p className="meta">Active presets follow the numbering. A custom pattern keeps its text.</p>
-            </div>
-          )}
         </section>
 
         <section>
@@ -547,6 +529,9 @@ function SettingsMenu({
   onInvert,
   theme,
   onTheme,
+  shape,
+  scheme,
+  onScheme,
 }: {
   palette: PaletteId
   onPalette: (id: PaletteId) => void
@@ -554,6 +539,9 @@ function SettingsMenu({
   onInvert: (value: boolean) => void
   theme: ThemeName
   onTheme: (theme: ThemeName) => void
+  shape: ShapeId
+  scheme: SquareScheme
+  onScheme: (scheme: SquareScheme) => void
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -612,7 +600,7 @@ function SettingsMenu({
         aria-expanded={open}
         aria-controls="settings-popover"
         aria-label="Settings"
-        title="Settings: palette, invert, theme"
+        title="Settings: palette, invert, theme, numbering"
         onClick={() => setOpen((value) => !value)}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -687,6 +675,50 @@ function SettingsMenu({
               </button>
             ))}
           </div>
+
+          <p className="settings-label" id="settings-numbering-label">
+            Numbering
+          </p>
+          <div className={shape === 'square' ? 'numbering-row' : 'numbering-row is-off'}>
+            <div className="quad" aria-hidden="true">
+              <span>{SQUARE_SCHEMES[scheme].TL}</span>
+              <span>{SQUARE_SCHEMES[scheme].TR}</span>
+              <span>{SQUARE_SCHEMES[scheme].BL}</span>
+              <span>{SQUARE_SCHEMES[scheme].BR}</span>
+            </div>
+            <div
+              className="seg"
+              role="radiogroup"
+              aria-labelledby="settings-numbering-label"
+              aria-disabled={shape === 'square' ? undefined : true}
+              onKeyDown={(event) => {
+                if (shape !== 'square') return
+                onRadioKeys(event, Object.keys(SQUARE_SCHEMES), scheme, (id) => onScheme(id as SquareScheme))
+              }}
+            >
+              {(Object.keys(SQUARE_SCHEMES) as SquareScheme[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  data-id={id}
+                  aria-checked={scheme === id}
+                  tabIndex={shape === 'square' && scheme === id ? 0 : -1}
+                  className={scheme === id ? 'on' : ''}
+                  disabled={shape !== 'square'}
+                  onClick={() => onScheme(id)}
+                >
+                  <span>{SQUARE_SCHEMES[id].label}</span>
+                  <small>{SQUARE_SCHEMES[id].hint}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="meta">
+            {shape === 'square'
+              ? 'Active presets follow the numbering. A custom pattern keeps its text.'
+              : 'Square quadrants only. Choose Squares to change it.'}
+          </p>
         </div>
       )}
     </div>
