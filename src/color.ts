@@ -189,3 +189,11 @@ export function rampIndex(
   if (mode === 'index') return 0
   return ACCENT
 }
+
+/** 0 (already a match) sits at the bright end of the ramp. Invert swaps the ends. */
+export function distanceRampIndex(distance: number, depth: number, invert: boolean): number {
+  const denom = Math.max(1, depth)
+  const t = Math.min(1, Math.max(0, distance / denom))
+  const u = invert ? t : 1 - t
+  return Math.max(0, Math.min(255, Math.round(u * 255)))
+}

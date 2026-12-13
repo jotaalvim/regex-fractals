@@ -194,6 +194,13 @@ button.texty {
   line-height: 1.4;
 }
 
+.distance-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.distance-note.warn { color: var(--danger); }
+
 .shape-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -558,3 +565,23 @@ button.texty {
 .settings-pop .theme-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .settings-pop .invert + .settings-label { margin-top: 14px; }
 .settings-pop .theme-choice button { border-radius: 12px; text-align: center; }
+
+.about-pop { width: min(360px, calc(100vw - 24px)); }
+
+@media (max-width: 900px) {
+  .about-pop {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+.about-pop p {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.about-pop p:last-child { margin-bottom: 0; }
+.about-pop a { color: var(--text); text-underline-offset: 2px; }
+.about-pop a:hover { color: var(--accent); }

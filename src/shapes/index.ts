@@ -124,6 +124,23 @@ export function cellCount(shape: ShapeId, depth: number): number {
   }
 }
 
+export function shapeAlphabet(shape: ShapeId, scheme: SquareScheme): string {
+  switch (shape) {
+    case 'hex':
+      return '0123456'
+    case 'square':
+      return scheme === 'base0' ? '0123' : '1234'
+    case 'triangle':
+      return '1234'
+    case 'carpet':
+      return '123456789'
+    case 'pentagon':
+      return '012345'
+    case 'polar':
+      return '1234'
+  }
+}
+
 export function maxDigit(shape: ShapeId, scheme: SquareScheme): number {
   if (shape === 'hex') return 6
   if (shape === 'carpet') return 9

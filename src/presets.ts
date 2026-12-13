@@ -29,6 +29,12 @@ export const PRESETS: Record<ShapeId, Preset[]> = {
       source: '^[135]+$',
     },
     {
+      id: 'axis-dist',
+      name: 'Axis distance',
+      blurb: 'Edit distance counts every step that is not 1, 3, or 5.',
+      source: '^[135]*$',
+    },
+    {
       id: 'open',
       name: 'No center',
       blurb: 'Paths that never enter the center hex.',
@@ -45,7 +51,7 @@ export const PRESETS: Record<ShapeId, Preset[]> = {
     {
       id: 'sierpinski',
       name: 'Sierpinski',
-      blurb: 'Drop the lower-right quadrant at every scale.',
+      blurb: 'Drop the lower-right quadrant at every scale. In edit distance, each of those digits costs one.',
       source: '^[123]*$',
     },
     {
@@ -115,7 +121,7 @@ export const PRESETS: Record<ShapeId, Preset[]> = {
     {
       id: 'sierpinski',
       name: 'Sierpinski carpet',
-      blurb: 'Remove the center square at every scale.',
+      blurb: 'Remove the center square at every scale. In edit distance, each center digit costs one.',
       source: '^[^5]*$',
     },
     {

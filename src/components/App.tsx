@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { PALETTE_ORDER, paletteName, paletteTheme } from '../color'
+import { compileDistance, distanceOfAddress } from '../editDistance'
 import { compileRegex, inspectAddress, type Inspection } from '../regex'
 import { PRESETS, resolvePattern, type Preset } from '../presets'
-import { SHAPE_ORDER, SHAPES, cellCount } from '../shapes'
+import { SHAPE_ORDER, SHAPES, cellCount, shapeAlphabet } from '../shapes'
 import { SQUARE_SCHEMES } from '../shapes/grid'
 import type { ColorMode, PaletteId, ShapeId, SquareScheme, ThemeName } from '../types'
 import type { RenderStats } from '../render/engine'
@@ -29,6 +30,11 @@ const MODES: { id: ColorMode; label: string; hint: string }[] = [
     id: 'binary',
     label: 'Binary',
     hint: 'One ink for every match.',
+  },
+  {
+    id: 'distance',
+    label: 'Edit distance',
+    hint: 'How many digits must change for the address to match. Bright means it already matches. Invert swaps the ends of the ramp.',
   },
 ]
 
@@ -96,6 +102,16 @@ export function App() {
     if (!shown || !compiled.ok) return null
     return inspectAddress(compiled.re, shown)
   }, [compiled, shown])
+
+  const distanceInfo = useMemo(() => {
+    if (mode !== 'distance' || !compiled.ok) return null
+    return compileDistance(compiled.re.source, compiled.re.flags, shapeAlphabet(shape, scheme), depth)
+  }, [mode, compiled, shape, scheme, depth])
+
+  const editDistance = useMemo(() => {
+    if (!shown || !distanceInfo?.ok || distanceInfo.impossible) return null
+    return distanceOfAddress(distanceInfo.machine, shown)
+  }, [shown, distanceInfo])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -201,6 +217,7 @@ export function App() {
           >
             Controls
           </button>
+          <AboutMenu />
           <SettingsMenu
             palette={palette}
             onPalette={setPalette}
@@ -354,7 +371,9 @@ export function App() {
 
         <section>
           <h2>Color</h2>
-          <p className="help">How a match turns into a color. The palette, invert and theme are in Settings (gear icon, top right).</p>
+          <p className="help">
+            How a match turns into a color. Edit distance is the number of digits you would change for the address to match: 0 sits at the bright end of the palette, and larger counts run the other way. Palette, invert, and theme are in Settings.
+          </p>
           <div className="modes" role="radiogroup" aria-label="Color mode">
             {MODES.map((item) => (
               <button
@@ -370,6 +389,16 @@ export function App() {
               </button>
             ))}
           </div>
+          {mode === 'distance' && distanceInfo && !distanceInfo.ok && (
+            <p className="distance-note warn" role="status">
+              {distanceInfo.reason}
+            </p>
+          )}
+          {mode === 'distance' && distanceInfo?.ok && distanceInfo.impossible && (
+            <p className="distance-note" role="status">
+              No address of this length can match, so every cell stays in the background color.
+            </p>
+          )}
         </section>
       </aside>
 
@@ -399,6 +428,8 @@ export function App() {
               locked={locked !== null}
               inspection={inspection}
               invalid={!compiled.ok}
+              editDistance={mode === 'distance' && distanceInfo?.ok ? editDistance : null}
+              editImpossible={mode === 'distance' && !!distanceInfo?.ok && distanceInfo.impossible}
               onRelease={() => setLocked(null)}
             />
             <div className="stats" aria-label="Render statistics">
@@ -431,6 +462,80 @@ export function App() {
           </p>
         </div>
       </main>
+    </div>
+  )
+}
+
+function AboutMenu() {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const popRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    popRef.current?.querySelector<HTMLElement>('a')?.focus()
+  }, [open])
+
+  return (
+    <div className="settings" ref={rootRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={open ? 'on' : ''}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls="about-popover"
+        onClick={() => setOpen((value) => !value)}
+      >
+        About
+      </button>
+      {open && (
+        <div className="settings-pop about-pop" id="about-popover" role="dialog" aria-labelledby="about-title" ref={popRef}>
+          <p className="settings-label" id="about-title">
+            About
+          </p>
+          <p>
+            Each cell has a digit address: the path of choices from the root of a recursive subdivision down to that cell. A regular expression matched against the address decides the cell’s color.
+          </p>
+          <p>
+            The idea is from{' '}
+            <a href="https://ssodelta.wordpress.com/2014/03/24/generating-images-from-regular-expressions/" target="_blank" rel="noopener noreferrer">
+              SSOΔ, Generating images from regular expressions
+            </a>
+            .
+          </p>
+          <p>
+            Color follows{' '}
+            <a href="https://ssodelta.wordpress.com/2014/03/25/creating-colored-images-from-regular-expressions/" target="_blank" rel="noopener noreferrer">
+              Creating colored images from regular expressions
+            </a>
+            , and edit distance follows{' '}
+            <a href="https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/" target="_blank" rel="noopener noreferrer">
+              Gradient images from regular expressions
+            </a>
+            .
+          </p>
+        </div>
+      )}
     </div>
   )
 }
@@ -602,12 +707,16 @@ function Inspector({
   locked,
   inspection,
   invalid,
+  editDistance,
+  editImpossible,
   onRelease,
 }: {
   address: string | null
   locked: boolean
   inspection: Inspection | null
   invalid: boolean
+  editDistance: number | null
+  editImpossible: boolean
   onRelease: () => void
 }) {
   if (!address) {
@@ -641,6 +750,8 @@ function Inspector({
           )
         })}
       </div>
+      {editImpossible && <p className="meta">No address of this length can match.</p>}
+      {editDistance !== null && <p className="meta">Edit distance {editDistance}</p>}
       {invalid && <p className="meta">The pattern does not compile, so this cell cannot be tested.</p>}
       {!invalid && inspection && !inspection.matched && <p className="meta">No match.</p>}
       {!invalid && inspection?.matched && (

@@ -1,5 +1,5 @@
 import type { RGB } from '../color'
-import { buildRamp, rampIndex } from '../color'
+import { buildRamp, distanceRampIndex, rampIndex } from '../color'
 import type { ColorMode, Drawable, PaletteId, ShapeId, SquareScheme, ThemeName } from '../types'
 import {
   addressFromIndex,
@@ -9,8 +9,10 @@ import {
   gridCell,
   gridSize,
   maxDigit,
+  shapeAlphabet,
   shapeBounds,
 } from '../shapes'
+import { compileDistance, createDistanceQuery } from '../editDistance'
 import { hitHex } from '../shapes/hex'
 import { hitPentagon } from '../shapes/pentagon'
 import { hitPolar } from '../shapes/polar'
@@ -192,6 +194,142 @@ export function clearStage(canvas: HTMLCanvasElement, cssW: number, cssH: number
   ctx.fillRect(0, 0, cssW, cssH)
 }
 
+function renderDistance(
+  canvas: HTMLCanvasElement,
+  cssW: number,
+  cssH: number,
+  params: RenderParams,
+  signal: Cancel,
+  onStats: (stats: RenderStats) => void,
+  onView: (view: View) => void,
+  ramp: ReturnType<typeof buildRamp>,
+): boolean {
+  const { re, shape, depth, scheme, invert } = params
+  const alphabet = shapeAlphabet(shape, scheme)
+  const compiled = compileDistance(re.source, re.flags, alphabet, depth)
+  if (!compiled.ok) return false
+
+  const nGrid = gridSize(shape, depth)
+  const total = cellCount(shape, depth)
+  const t0 = performance.now()
+  const query = compiled.impossible ? null : createDistanceQuery(compiled.machine, depth)
+  const digits = new Int16Array(depth)
+  const width = alphabet.length
+
+  let image: ImageData | null = null
+  let data: Uint8ClampedArray | null = null
+  let off: HTMLCanvasElement | null = null
+  let octx: CanvasRenderingContext2D | null = null
+  let view: View
+
+  if (nGrid !== null && width ** depth === total) {
+    off = document.createElement('canvas')
+    off.width = nGrid
+    off.height = nGrid
+    octx = off.getContext('2d')
+    if (!octx) return false
+    image = octx.createImageData(nGrid, nGrid)
+    data = image.data
+    for (let i = 0; i < total; i++) writeRGB(data, i, ramp.off)
+    view = fitGrid(nGrid, cssW, cssH)
+    onView(view)
+  } else if (nGrid !== null) {
+    return false
+  } else {
+    view = fitBounds(shapeBounds(shape, depth), cssW, cssH)
+    onView(view)
+    const ctx = prepare(canvas, cssW, cssH)
+    ctx.fillStyle = ramp.stage
+    ctx.fillRect(0, 0, cssW, cssH)
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 1
+  }
+
+  const paintGrid = () => {
+    if (!off || !octx || !image || !data || view.kind !== 'grid') return
+    octx.putImageData(image, 0, 0)
+    const ctx = prepare(canvas, cssW, cssH)
+    ctx.fillStyle = ramp.stage
+    ctx.fillRect(0, 0, cssW, cssH)
+    ctx.imageSmoothingEnabled = false
+    const dest = view.n * view.cell
+    if (dest > 0) ctx.drawImage(off, 0, 0, view.n, view.n, view.ox, view.oy, dest, dest)
+  }
+
+  let processed = 0
+  let matches = 0
+  let lastColor = ''
+
+  const addressOf = () => {
+    let text = ''
+    for (let i = 0; i < depth; i++) text += alphabet[digits[i]]
+    return text
+  }
+
+  const bump = () => {
+    for (let i = depth - 1; i >= 0; i--) {
+      digits[i]++
+      if (digits[i] < width) return
+      digits[i] = 0
+    }
+  }
+
+  onStats({ cells: total, processed: 0, matches: 0, done: false, ms: 0 })
+
+  const step = () => {
+    const frameStart = performance.now()
+    const drawCtx = view.kind === 'math' ? prepare(canvas, cssW, cssH) : null
+    if (drawCtx) {
+      drawCtx.lineJoin = 'round'
+      drawCtx.lineWidth = 1
+    }
+    let steps = 0
+    const stride = view.kind === 'grid' ? 63 : 31
+    while (processed < total) {
+      const address = addressOf()
+      const dist = query ? query.distance(digits) : null
+      if (dist === 0) matches++
+      const ri = dist === null ? null : distanceRampIndex(dist, depth, invert)
+      if (view.kind === 'grid' && data) {
+        const cell = gridCell(shape, address, scheme)
+        if (cell && ri !== null) writeRGB(data, cell.row * view.n + cell.col, ramp.rgb[ri])
+      } else if (drawCtx && view.kind === 'math') {
+        const color = ri === null ? ramp.offCss : ramp.css[ri]
+        if (color !== lastColor) {
+          drawCtx.fillStyle = color
+          drawCtx.strokeStyle = color
+          lastColor = color
+        }
+        const drawable = drawableFor(shape, address, scheme)
+        if (drawable) {
+          trace(drawCtx, view, drawable)
+          drawCtx.fill()
+          drawCtx.stroke()
+        }
+      }
+      processed++
+      if (processed < total) bump()
+      steps++
+      if ((steps & stride) === 0 && performance.now() - frameStart > FRAME_MS) break
+    }
+    if (view.kind === 'grid') paintGrid()
+    const done = processed >= total
+    if (!signal.cancelled) {
+      onStats({ cells: total, processed, matches, done, ms: performance.now() - t0 })
+    }
+    return done
+  }
+
+  if (!step() && !signal.cancelled) {
+    const loop = () => {
+      if (signal.cancelled) return
+      if (!step() && !signal.cancelled) signal.raf = requestAnimationFrame(loop)
+    }
+    signal.raf = requestAnimationFrame(loop)
+  }
+  return true
+}
+
 export function startRender(opts: {
   canvas: HTMLCanvasElement
   cssWidth: number
@@ -205,11 +343,17 @@ export function startRender(opts: {
   const ramp = buildRamp(params.palette, params.theme)
   const digitCap = maxDigit(params.shape, params.scheme)
   const nGrid = gridSize(params.shape, params.depth)
+  let drawing = params
+  if (params.mode === 'distance') {
+    const handled = renderDistance(canvas, cssWidth, cssHeight, params, signal, onStats, onView, ramp)
+    if (handled) return
+    drawing = { ...params, mode: 'binary' }
+  }
 
   if (nGrid !== null) {
-    renderGrid(canvas, cssWidth, cssHeight, params, signal, onStats, onView, ramp, digitCap, nGrid)
+    renderGrid(canvas, cssWidth, cssHeight, drawing, signal, onStats, onView, ramp, digitCap, nGrid)
   } else {
-    renderVector(canvas, cssWidth, cssHeight, params, signal, onStats, onView, ramp, digitCap)
+    renderVector(canvas, cssWidth, cssHeight, drawing, signal, onStats, onView, ramp, digitCap)
   }
 }
 
