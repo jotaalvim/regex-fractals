@@ -107,15 +107,6 @@ button.texty {
     'side stage';
 }
 
-.app.panel-closed {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'bar'
-    'stage';
-}
-
-.app.panel-closed .side { display: none; }
-
 .topbar {
   grid-area: bar;
   display: flex;
@@ -515,7 +506,6 @@ button.texty {
     display: flex;
     flex-direction: column;
   }
-  .app.panel-closed { display: flex; }
   .side {
     order: 2;
     border-right: none;
