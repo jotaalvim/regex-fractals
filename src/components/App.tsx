@@ -1,0 +1,510 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { PALETTE_ORDER, paletteName, paletteTheme } from '../color'
+import { compileRegex, inspectAddress, type Inspection } from '../regex'
+import { PRESETS, resolvePattern, type Preset } from '../presets'
+import { SHAPE_ORDER, SHAPES, cellCount } from '../shapes'
+import { SQUARE_SCHEMES } from '../shapes/grid'
+import type { ColorMode, PaletteId, ShapeId, SquareScheme, ThemeName } from '../types'
+import type { RenderStats } from '../render/engine'
+import { ShapeDiagram } from './Diagrams'
+import { Stage } from './Stage'
+
+const MODES: { id: ColorMode; label: string; hint: string }[] = [
+  {
+    id: 'capture',
+    label: 'Capture groups',
+    hint: 'Color by the first capture group. With no groups, every match shares one ink.',
+  },
+  {
+    id: 'length',
+    label: 'Match length',
+    hint: 'Color by how much of the address the match consumes.',
+  },
+  {
+    id: 'index',
+    label: 'Match index',
+    hint: 'Color by where in the address the match begins.',
+  },
+  {
+    id: 'binary',
+    label: 'Binary',
+    hint: 'One ink for every match.',
+  },
+]
+
+type Memory = { pattern: string; depth: number; presetId: string | null }
+
+function readTheme(): ThemeName {
+  try {
+    const stored = localStorage.getItem('rf-theme')
+    if (stored === 'dark' || stored === 'light') return stored
+  } catch {
+    /* private mode */
+  }
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+}
+
+function formatMs(ms: number): string {
+  if (ms < 10) return ms.toFixed(1)
+  return Math.round(ms).toLocaleString('en-US')
+}
+
+function emptyStats(shape: ShapeId, depth: number): RenderStats {
+  return { cells: cellCount(shape, depth), processed: 0, matches: 0, done: false, ms: 0 }
+}
+
+export function App() {
+  const memory = useRef<Record<ShapeId, Memory> | null>(null)
+  if (memory.current === null) {
+    const init = {} as Record<ShapeId, Memory>
+    for (const id of SHAPE_ORDER) {
+      const preset = PRESETS[id][0]
+      init[id] = {
+        pattern: resolvePattern(preset, id, 'reading'),
+        depth: SHAPES[id].defaultDepth,
+        presetId: preset.id,
+      }
+    }
+    memory.current = init
+  }
+
+  const initial = memory.current.hex
+  const [shape, setShape] = useState<ShapeId>('hex')
+  const [depth, setDepth] = useState(initial.depth)
+  const [scheme, setScheme] = useState<SquareScheme>('reading')
+  const [pattern, setPattern] = useState(initial.pattern)
+  const [presetId, setPresetId] = useState<string | null>(initial.presetId)
+  const [mode, setMode] = useState<ColorMode>('capture')
+  const [palette, setPalette] = useState<PaletteId>('obsidian')
+  const [invert, setInvert] = useState(false)
+  const [theme, setTheme] = useState<ThemeName>(readTheme)
+  const [hover, setHover] = useState<string | null>(null)
+  const [locked, setLocked] = useState<string | null>(null)
+  const [stats, setStats] = useState<RenderStats>(() => emptyStats('hex', initial.depth))
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  const info = SHAPES[shape]
+  const compiled = useMemo(() => compileRegex(pattern), [pattern])
+  const re = compiled.ok ? compiled.re : null
+  const colors = paletteTheme(palette, theme)
+  const shown = locked ?? hover
+
+  const inspection = useMemo<Inspection | null>(() => {
+    if (!shown || !compiled.ok) return null
+    return inspectAddress(compiled.re, shown)
+  }, [compiled, shown])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  useEffect(() => {
+    memory.current![shape] = { pattern, depth, presetId }
+  }, [shape, pattern, depth, presetId])
+
+  useEffect(() => {
+    setHover(null)
+    setLocked(null)
+  }, [shape, depth, scheme])
+
+  useEffect(() => {
+    if (compiled.ok) return
+    setStats(emptyStats(shape, depth))
+  }, [compiled, shape, depth])
+
+  function selectShape(next: ShapeId) {
+    if (next === shape) return
+    memory.current![shape] = { pattern, depth, presetId }
+    const saved = memory.current![next]
+    setShape(next)
+    setPattern(saved.pattern)
+    setDepth(saved.depth)
+    setPresetId(saved.presetId)
+  }
+
+  function onPattern(value: string) {
+    setPattern(value)
+    const found = PRESETS[shape].find((preset) => resolvePattern(preset, shape, scheme) === value)
+    setPresetId(found ? found.id : null)
+  }
+
+  function applyPreset(preset: Preset) {
+    setPattern(resolvePattern(preset, shape, scheme))
+    setPresetId(preset.id)
+  }
+
+  function onScheme(next: SquareScheme) {
+    setScheme(next)
+    if (shape !== 'square' || !presetId) return
+    const preset = PRESETS.square.find((item) => item.id === presetId)
+    if (preset) setPattern(resolvePattern(preset, 'square', next))
+  }
+
+  function toggleTheme() {
+    setTheme((current) => {
+      const next = current === 'dark' ? 'light' : 'dark'
+      try {
+        localStorage.setItem('rf-theme', next)
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
+  }
+
+  function exportPng() {
+    const canvas = canvasRef.current
+    if (!canvas || !stats.done) return
+    canvas.toBlob((blob) => {
+      if (!blob) return
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `regex-fractal-${shape}-d${depth}.png`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    })
+  }
+
+  const count = cellCount(shape, depth)
+  const alphabet = shape === 'square' ? (scheme === 'base0' ? '0–3' : '1–4') : info.alphabet
+  const activePreset = PRESETS[shape].find((preset) => preset.id === presetId) ?? null
+  const denom = stats.done ? stats.cells : stats.processed
+  const percent = denom > 0 ? `${((100 * stats.matches) / denom).toFixed(1)}%` : '—'
+  const progress = stats.cells > 0 ? stats.processed / stats.cells : 0
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <svg className="logo" viewBox="0 0 32 32" aria-hidden="true">
+            <polygon points={logoHex()} className="logo-hex" />
+          </svg>
+          <div>
+            <h1>Regex Fractals</h1>
+            <p>A regular expression, evaluated on every cell’s address.</p>
+          </div>
+        </div>
+        <div className="top-actions">
+          <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
+          <button type="button" className="primary" onClick={exportPng} disabled={!stats.done}>
+            Export PNG
+          </button>
+        </div>
+      </header>
+
+      <aside className="side">
+        <section>
+          <h2>Shape</h2>
+          <div className="shape-grid" role="group" aria-label="Geometric subdivision">
+            {SHAPE_ORDER.map((id) => {
+              const item = SHAPES[id]
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={id === shape ? 'shape on' : 'shape'}
+                  aria-pressed={id === shape}
+                  onClick={() => selectShape(id)}
+                >
+                  <span className="shape-name">{item.name}</span>
+                  <span className="shape-short">{item.short}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="legend">
+            <ShapeDiagram shape={shape} scheme={scheme} />
+            <div>
+              <p className="alphabet">Digits {alphabet}</p>
+              <p>{info.caption}</p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Depth</h2>
+          <div className="depth-row">
+            <button
+              type="button"
+              onClick={() => setDepth((value) => Math.max(info.minDepth, value - 1))}
+              disabled={depth <= info.minDepth}
+              aria-label="Shallower"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={info.minDepth}
+              max={info.maxDepth}
+              step={1}
+              value={depth}
+              aria-label="Subdivision depth"
+              aria-valuetext={`depth ${depth}, ${count.toLocaleString('en-US')} cells`}
+              onChange={(event) => setDepth(Number(event.target.value))}
+            />
+            <button
+              type="button"
+              onClick={() => setDepth((value) => Math.min(info.maxDepth, value + 1))}
+              disabled={depth >= info.maxDepth}
+              aria-label="Deeper"
+            >
+              +
+            </button>
+            <span className="depth-read">{depth}</span>
+          </div>
+          <p className="meta">
+            {info.countLabel(depth)} · {count.toLocaleString('en-US')} cells
+          </p>
+        </section>
+
+        {shape === 'square' && (
+          <section>
+            <h2>Numbering</h2>
+            <div className="seg" role="radiogroup" aria-label="Quadrant numbering">
+              {(Object.keys(SQUARE_SCHEMES) as SquareScheme[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={scheme === id}
+                  className={scheme === id ? 'on' : ''}
+                  onClick={() => onScheme(id)}
+                >
+                  <span>{SQUARE_SCHEMES[id].label}</span>
+                  <small>{SQUARE_SCHEMES[id].hint}</small>
+                </button>
+              ))}
+            </div>
+            <p className="meta">Active presets follow the numbering. A custom pattern keeps its text.</p>
+          </section>
+        )}
+
+        <section className="regex-block">
+          <h2>
+            <label htmlFor="regex-pattern">Regular expression</label>
+          </h2>
+          <input
+            id="regex-pattern"
+            value={pattern}
+            onChange={(event) => onPattern(event.target.value)}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            aria-invalid={compiled.ok ? undefined : true}
+            aria-describedby={compiled.ok ? 'regex-hint' : 'regex-error'}
+            placeholder="(.)\1"
+          />
+          {compiled.ok ? (
+            <p id="regex-hint" className="meta">
+              JavaScript syntax. Add ^ and $ to cover the whole address.
+              {compiled.flags ? ` Flags: ${compiled.flags}.` : ''}
+            </p>
+          ) : (
+            <p id="regex-error" className="error" role="alert">
+              {compiled.error}
+            </p>
+          )}
+          {activePreset && <p className="blurb">{activePreset.blurb}</p>}
+          <div className="presets">
+            {PRESETS[shape].map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className={preset.id === presetId ? 'on' : ''}
+                aria-pressed={preset.id === presetId}
+                title={preset.blurb}
+                onClick={() => applyPreset(preset)}
+              >
+                {preset.name}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2>Color</h2>
+          <div className="modes" role="radiogroup" aria-label="Color mode">
+            {MODES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={mode === item.id}
+                className={mode === item.id ? 'on' : ''}
+                title={item.hint}
+                onClick={() => setMode(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="palettes">
+            {PALETTE_ORDER.map((id) => {
+              const spec = paletteTheme(id, theme)
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={palette === id ? 'palette on' : 'palette'}
+                  aria-pressed={palette === id}
+                  onClick={() => setPalette(id)}
+                >
+                  <span className="swatch" style={{ background: `linear-gradient(90deg, ${spec.stops.join(',')})` }} />
+                  {paletteName(id)}
+                </button>
+              )
+            })}
+          </div>
+          <label className="invert">
+            <input type="checkbox" checked={invert} onChange={(event) => setInvert(event.target.checked)} />
+            <span>
+              Invert
+              <small>Color cells that do not match</small>
+            </span>
+          </label>
+        </section>
+      </aside>
+
+      <main className="stage">
+        <Stage
+          shape={shape}
+          depth={depth}
+          scheme={scheme}
+          re={re}
+          mode={mode}
+          palette={palette}
+          invert={invert}
+          theme={theme}
+          stageColor={colors.stage}
+          locked={locked}
+          onLock={setLocked}
+          onHover={setHover}
+          onStats={setStats}
+          rendering={!stats.done && compiled.ok}
+          progress={progress}
+          canvasRef={canvasRef}
+        />
+      </main>
+
+      <footer className="foot">
+        <Inspector
+          address={shown}
+          locked={locked !== null}
+          inspection={inspection}
+          invalid={!compiled.ok}
+          onRelease={() => setLocked(null)}
+        />
+        <div className="stats" aria-label="Render statistics">
+          <span>
+            <b>{stats.cells.toLocaleString('en-US')}</b> cells
+          </span>
+          <span>
+            <b>{stats.matches.toLocaleString('en-US')}</b> matches
+          </span>
+          <span title={stats.done ? 'Share of all cells' : 'Share of cells evaluated so far'}>
+            <b>{percent}</b>
+          </span>
+          <span>
+            {stats.done ? (
+              <>
+                <b>{formatMs(stats.ms)}</b> ms
+              </>
+            ) : compiled.ok ? (
+              <em className="live">rendering</em>
+            ) : (
+              <em>paused</em>
+            )}
+          </span>
+        </div>
+        <p className="sr-only" role="status">
+          {stats.done
+            ? `${stats.matches.toLocaleString('en-US')} of ${stats.cells.toLocaleString('en-US')} cells match, rendered in ${Math.round(stats.ms)} milliseconds.`
+            : ''}
+        </p>
+      </footer>
+    </div>
+  )
+}
+
+function logoHex(): string {
+  const pts: string[] = []
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + (i * Math.PI) / 3
+    pts.push(`${(16 + 12 * Math.cos(a)).toFixed(2)},${(16 - 12 * Math.sin(a)).toFixed(2)}`)
+  }
+  return pts.join(' ')
+}
+
+function Inspector({
+  address,
+  locked,
+  inspection,
+  invalid,
+  onRelease,
+}: {
+  address: string | null
+  locked: boolean
+  inspection: Inspection | null
+  invalid: boolean
+  onRelease: () => void
+}) {
+  if (!address) {
+    return (
+      <div className="inspector empty">
+        <p>Hover a cell to read its address. Click to lock it.</p>
+      </div>
+    )
+  }
+  const start = inspection?.matched ? inspection.matchIndex : -1
+  const end = inspection?.matched ? inspection.matchIndex + inspection.matchText.length : -1
+  return (
+    <div className="inspector">
+      <div className="inspector-head">
+        <span className="kicker">{locked ? 'Locked' : 'Hover'}</span>
+        {locked && (
+          <button type="button" className="texty" onClick={onRelease}>
+            Release
+          </button>
+        )}
+      </div>
+      <div className="digits" aria-label={`Address ${address}`}>
+        {address.split('').map((ch, index) => {
+          let cls = ''
+          if (start >= 0 && index >= start && index < end) cls = 'on'
+          else if (start >= 0 && start === end && index === Math.min(start, address.length - 1)) cls = 'caret'
+          return (
+            <span key={index} className={cls}>
+              {ch}
+            </span>
+          )
+        })}
+      </div>
+      {invalid && <p className="meta">The pattern does not compile, so this cell cannot be tested.</p>}
+      {!invalid && inspection && !inspection.matched && <p className="meta">No match.</p>}
+      {!invalid && inspection?.matched && (
+        <p className="meta">
+          Match{' '}
+          <strong>{inspection.matchText === '' ? 'empty' : `“${inspection.matchText}”`}</strong>
+          {' at index '}
+          {inspection.matchIndex}
+          {inspection.matchText !== '' && `, length ${inspection.matchText.length}`}
+        </p>
+      )}
+      {inspection && inspection.groups.length > 0 && (
+        <dl className="groups">
+          {inspection.groups.map((group) => (
+            <div key={group.label}>
+              <dt>{group.label}</dt>
+              <dd>{group.value === null ? <em>not captured</em> : group.value === '' ? <em>empty</em> : group.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  )
+}
