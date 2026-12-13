@@ -1,21 +1,21 @@
 :root {
   color-scheme: dark;
-  --bg: #0c0d10;
-  --bg-elev: #13151a;
-  --bg-elev-2: #1c1f27;
-  --line: rgba(255, 248, 236, 0.1);
-  --line-strong: rgba(255, 248, 236, 0.22);
-  --text: #f3efe6;
-  --muted: #b7b1a6;
-  --faint: #8d877c;
-  --accent: #e0b15c;
-  --accent-ink: #2a1c08;
-  --accent-soft: rgba(224, 177, 92, 0.22);
-  --danger: #ff9b8a;
-  --chip: #1a1d24;
+  --bg: #0b0b0c;
+  --bg-elev: #121214;
+  --bg-elev-2: #1c1d20;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --text: #ededee;
+  --muted: #a9aaae;
+  --faint: #808186;
+  --accent: #8fb4ff;
+  --accent-ink: #0a0f1c;
+  --accent-soft: rgba(143, 180, 255, 0.22);
+  --danger: #ff8f8f;
+  --chip: #1a1b1e;
   --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
   --sans: 'Outfit', 'Segoe UI', sans-serif;
-  --serif: 'Fraunces', 'Iowan Old Style', Palatino, Georgia, serif;
+  --heading: 'Space Grotesk', 'Avenir Next', 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   font-family: var(--sans);
   font-size: 17px;
@@ -26,20 +26,20 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f3ec;
-  --bg-elev: #fffcf7;
-  --bg-elev-2: #efe8dc;
-  --line: rgba(40, 32, 18, 0.12);
-  --line-strong: rgba(40, 32, 18, 0.28);
-  --text: #1d1a15;
-  --muted: #5e574c;
-  --faint: #847c70;
-  --accent: #8d5c12;
-  --accent-ink: #fff8ec;
-  --accent-soft: rgba(141, 92, 18, 0.16);
-  --danger: #a33b2b;
-  --chip: #f3eee4;
-  --shadow: 0 16px 36px rgba(70, 50, 20, 0.08);
+  --bg: #f4f4f5;
+  --bg-elev: #ffffff;
+  --bg-elev-2: #e7e7ea;
+  --line: rgba(0, 0, 0, 0.1);
+  --line-strong: rgba(0, 0, 0, 0.26);
+  --text: #17181a;
+  --muted: #55565b;
+  --faint: #6f7075;
+  --accent: #2451c8;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(36, 81, 200, 0.16);
+  --danger: #b3261e;
+  --chip: #ececef;
+  --shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
 }
 
 * { box-sizing: border-box; }
@@ -132,10 +132,10 @@ button.texty {
 
 .brand h1 {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 560;
+  font-family: var(--heading);
+  font-weight: 600;
   font-size: 1.55rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
@@ -179,6 +179,7 @@ button.texty {
 .side h2,
 .kicker {
   margin: 0 0 6px;
+  font-family: var(--heading);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -228,6 +229,7 @@ button.texty {
 .numbering { margin-top: 14px; }
 .numbering h3 {
   margin: 0 0 8px;
+  font-family: var(--heading);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -289,6 +291,7 @@ button.texty {
 
 .examples-label {
   margin: 14px 0 8px;
+  font-family: var(--heading);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.12em;
