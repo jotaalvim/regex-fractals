@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { PALETTE_ORDER, paletteName, paletteTheme } from '../color'
 import { compileRegex, inspectAddress, type Inspection } from '../regex'
 import { PRESETS, resolvePattern, type Preset } from '../presets'
@@ -31,6 +31,8 @@ const MODES: { id: ColorMode; label: string; hint: string }[] = [
     hint: 'One ink for every match.',
   },
 ]
+
+const DEFAULT_PALETTE: PaletteId = 'viridis'
 
 type Memory = { pattern: string; depth: number; presetId: string | null }
 
@@ -75,7 +77,7 @@ export function App() {
   const [pattern, setPattern] = useState(initial.pattern)
   const [presetId, setPresetId] = useState<string | null>(initial.presetId)
   const [mode, setMode] = useState<ColorMode>('capture')
-  const [palette, setPalette] = useState<PaletteId>('obsidian')
+  const [palette, setPalette] = useState<PaletteId>(DEFAULT_PALETTE)
   const [invert, setInvert] = useState(false)
   const [theme, setTheme] = useState<ThemeName>(readTheme)
   const [panelOpen, setPanelOpen] = useState(true)
@@ -141,17 +143,6 @@ export function App() {
     if (preset) setPattern(resolvePattern(preset, 'square', next))
   }
 
-  function toggleTheme() {
-    setTheme((current) => {
-      const next = current === 'dark' ? 'light' : 'dark'
-      try {
-        localStorage.setItem('rf-theme', next)
-      } catch {
-        /* ignore */
-      }
-      return next
-    })
-  }
 
   function resetExperiment() {
     const preset = PRESETS[shape][0]
@@ -159,7 +150,7 @@ export function App() {
     setPresetId(preset.id)
     setDepth(SHAPES[shape].defaultDepth)
     setMode('capture')
-    setPalette('obsidian')
+    setPalette(DEFAULT_PALETTE)
     setInvert(false)
     setLocked(null)
     setHover(null)
@@ -210,9 +201,14 @@ export function App() {
           >
             Controls
           </button>
-          <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
-            {theme === 'dark' ? 'Light' : 'Dark'}
-          </button>
+          <SettingsMenu
+            palette={palette}
+            onPalette={setPalette}
+            invert={invert}
+            onInvert={setInvert}
+            theme={theme}
+            onTheme={setTheme}
+          />
           <button type="button" className="primary" onClick={exportPng} disabled={!stats.done} title="Download the fractal as a PNG">
             Export PNG
           </button>
@@ -358,7 +354,7 @@ export function App() {
 
         <section>
           <h2>Color</h2>
-          <p className="help">How a match turns into a color. Invert paints the cells that fail the pattern.</p>
+          <p className="help">How a match turns into a color. The palette, invert and theme are in Settings (gear icon, top right).</p>
           <div className="modes" role="radiogroup" aria-label="Color mode">
             {MODES.map((item) => (
               <button
@@ -374,30 +370,6 @@ export function App() {
               </button>
             ))}
           </div>
-          <div className="palettes">
-            {PALETTE_ORDER.map((id) => {
-              const spec = paletteTheme(id, theme)
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={palette === id ? 'palette on' : 'palette'}
-                  aria-pressed={palette === id}
-                  onClick={() => setPalette(id)}
-                >
-                  <span className="swatch" style={{ background: `linear-gradient(90deg, ${spec.stops.join(',')})` }} />
-                  {paletteName(id)}
-                </button>
-              )
-            })}
-          </div>
-          <label className="invert">
-            <input type="checkbox" checked={invert} onChange={(event) => setInvert(event.target.checked)} />
-            <span>
-              Invert
-              <small>Color cells that do not match</small>
-            </span>
-          </label>
         </section>
       </aside>
 
@@ -459,6 +431,159 @@ export function App() {
           </p>
         </div>
       </main>
+    </div>
+  )
+}
+
+function SettingsMenu({
+  palette,
+  onPalette,
+  invert,
+  onInvert,
+  theme,
+  onTheme,
+}: {
+  palette: PaletteId
+  onPalette: (id: PaletteId) => void
+  invert: boolean
+  onInvert: (value: boolean) => void
+  theme: ThemeName
+  onTheme: (theme: ThemeName) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const popRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const checked = popRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+    ;(checked ?? popRef.current?.querySelector<HTMLElement>('button, input'))?.focus()
+  }, [open])
+
+  function chooseTheme(next: ThemeName) {
+    onTheme(next)
+    try {
+      localStorage.setItem('rf-theme', next)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function onRadioKeys(event: ReactKeyboardEvent<HTMLDivElement>, ids: string[], current: string, pick: (id: string) => void) {
+    const step = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    event.preventDefault()
+    const next = ids[(ids.indexOf(current) + step + ids.length) % ids.length]
+    pick(next)
+    event.currentTarget.querySelector<HTMLElement>(`[data-id="${next}"]`)?.focus()
+  }
+
+  return (
+    <div className="settings" ref={rootRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={open ? 'icon-button on' : 'icon-button'}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls="settings-popover"
+        aria-label="Settings"
+        title="Settings: palette, invert, theme"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+      {open && (
+        <div className="settings-pop" id="settings-popover" role="dialog" aria-label="Display settings" ref={popRef}>
+          <p className="settings-label" id="settings-palette-label">
+            Color scheme
+          </p>
+          <div
+            className="palettes"
+            role="radiogroup"
+            aria-labelledby="settings-palette-label"
+            onKeyDown={(event) => onRadioKeys(event, PALETTE_ORDER, palette, (id) => onPalette(id as PaletteId))}
+          >
+            {PALETTE_ORDER.map((id) => {
+              const spec = paletteTheme(id, theme)
+              const on = palette === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  data-id={id}
+                  aria-checked={on}
+                  tabIndex={on ? 0 : -1}
+                  className={on ? 'palette on' : 'palette'}
+                  onClick={() => onPalette(id)}
+                >
+                  <span className="swatch" style={{ background: `linear-gradient(90deg, ${spec.stops.join(',')})` }} />
+                  {paletteName(id)}
+                  <span className="check" aria-hidden="true">
+                    {on ? '✓' : ''}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <label className="invert">
+            <input type="checkbox" checked={invert} onChange={(event) => onInvert(event.target.checked)} />
+            <span>
+              Invert
+              <small>Color cells that do not match</small>
+            </span>
+          </label>
+
+          <p className="settings-label" id="settings-theme-label">
+            Theme
+          </p>
+          <div
+            className="theme-choice"
+            role="radiogroup"
+            aria-labelledby="settings-theme-label"
+            onKeyDown={(event) => onRadioKeys(event, ['dark', 'light'], theme, (id) => chooseTheme(id as ThemeName))}
+          >
+            {(['dark', 'light'] as ThemeName[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                data-id={id}
+                aria-checked={theme === id}
+                tabIndex={theme === id ? 0 : -1}
+                className={theme === id ? 'on' : ''}
+                onClick={() => chooseTheme(id)}
+              >
+                {id === 'dark' ? 'Dark' : 'Light'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -517,3 +517,44 @@ button.texty {
 @media (prefers-reduced-motion: reduce) {
   .progress { transition: none; }
 }
+
+/* Settings gear and popover in the top bar. */
+.settings { position: relative; }
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  padding: 0;
+}
+
+.settings-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: min(300px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+}
+
+.settings-label {
+  margin: 0 0 8px;
+  font-family: var(--heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.settings-pop .palettes { margin-top: 0; }
+.settings-pop .palette { border-radius: 12px; }
+.settings-pop .palette .check { margin-left: auto; font-weight: 600; }
+.settings-pop .invert { padding-top: 12px; border-top: 1px solid var(--line); }
+.settings-pop .theme-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.settings-pop .invert + .settings-label { margin-top: 14px; }
+.settings-pop .theme-choice button { border-radius: 12px; text-align: center; }
