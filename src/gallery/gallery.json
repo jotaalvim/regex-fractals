@@ -1,0 +1,1212 @@
+[
+ {
+  "name": "",
+  "regex_reading_order": "(3|2)(3+1+2+4)*",
+  "regex_original": "(0|2)(0+1+2+3)*",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "binary (black/white)",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2014/03/24/generating-images-from-regular-expressions/",
+  "notes": "Post text example (paints the quadrants labelled 0 and 2)."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(1+2+4)*3(1+4)*3(3+1+2+4)*",
+  "regex_original": "(1+2+3)*0(1+3)*0(0+1+2+3)*",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "binary (black/white) | CMY channels via XOR / AND / OR with key strings",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2014/03/24/generating-images-from-regular-expressions/",
+  "notes": "Post text example, described as a fractal. Same regex as the 2014-03-24 example, used to show the CMY colouring. Also published by: SSOΔ ((1+2+3)*0(1+3)*0(0+1+2+3)*, 1|2/0|3 (SSOΔ)) <https://ssodelta.wordpress.com/2014/03/25/creating-colored-images-from-regular-expressions/>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(3+1)*24",
+  "regex_original": "(0+1)*23",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".?4*1?2.4",
+  "regex_original": ".?3*1?2.3",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "1*2*3",
+  "regex_original": "1*2*0",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".??2*1.4",
+  "regex_original": ".??2*1.3",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "1(2|4)+4*1",
+  "regex_original": "1(2|3)+3*1",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(3+1)*2?4",
+  "regex_original": "(0+1)*2?3",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(12|3*)12*",
+  "regex_original": "(12|0*)12*",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "1*2?(4+3)+",
+  "regex_original": "1*2?(3+0)+",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".?((1-4)|2?).2+4",
+  "regex_original": ".?((1-3)|2?).2+3",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "4*1?2?3*",
+  "regex_original": "3*1?2?0*",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "14*24*",
+  "regex_original": "13*23*",
+  "numbering_original": "1|2/0|3 (SSOΔ)",
+  "colour_mode": "edit distance (substitution/Hamming) to the language, gradient",
+  "author": "SSOΔ",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Regex printed on a gallery image of the 2015 post."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "2(212|121|323)?(333|444)*",
+  "regex_original": "1(121|212|313)?(333|444)*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "edit distance (Hamming) to the language, gradient, randomised gradient colours",
+  "author": "nya (comment on SSOΔ 2015 post)",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Seed listed by commenter nya; comment says quadrant indices [2, 1, 3, 4]."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "2+(.[213].)?(444)*",
+  "regex_original": "1+(.[123].)?(444)*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "edit distance (Hamming) to the language, gradient, randomised gradient colours",
+  "author": "nya (comment on SSOΔ 2015 post)",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Seed listed by commenter nya; comment says quadrant indices [2, 1, 3, 4]."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "[13][21][14]+",
+  "regex_original": "[23][12][24]+",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "edit distance (Hamming) to the language, gradient, randomised gradient colours",
+  "author": "nya (comment on SSOΔ 2015 post)",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Seed listed by commenter nya; comment says quadrant indices [2, 1, 3, 4]."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "[21]*[13]*[14]*",
+  "regex_original": "[12]*[23]*[24]*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "edit distance (Hamming) to the language, gradient, randomised gradient colours",
+  "author": "nya (comment on SSOΔ 2015 post)",
+  "source_url": "https://ssodelta.wordpress.com/2015/01/26/gradient-images-from-regular-expressions/",
+  "notes": "Seed listed by commenter nya; comment says quadrant indices [2, 1, 3, 4]."
+ },
+ {
+  "name": "Example 1",
+  "regex_reading_order": "1|4",
+  "regex_original": "0|2",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "binary (monochrome)",
+  "author": "Jack Morris (jackm.co.uk)",
+  "source_url": "https://web.archive.org/web/20150115011447/http://jackm.co.uk/posts/2014/03/25/using-regular-expressions-to-generate-images",
+  "notes": "Post says labels 0 to 3 clockwise from the top left."
+ },
+ {
+  "name": "Example 2 (stripe)",
+  "regex_reading_order": "((1.*)|(2|3))*",
+  "regex_original": "((0.*)|(1|3))*",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "binary (monochrome)",
+  "author": "Jack Morris (jackm.co.uk)",
+  "source_url": "https://web.archive.org/web/20150115011447/http://jackm.co.uk/posts/2014/03/25/using-regular-expressions-to-generate-images",
+  "notes": ""
+ },
+ {
+  "name": "Example 3 (fractal)",
+  "regex_reading_order": "(2|4|3)*1(2|3)*1.*",
+  "regex_original": "(1|2|3)*0(1|3)*0.*",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "binary (monochrome)",
+  "author": "Jack Morris (jackm.co.uk)",
+  "source_url": "https://web.archive.org/web/20150115011447/http://jackm.co.uk/posts/2014/03/25/using-regular-expressions-to-generate-images",
+  "notes": "Credit in post to SSOΔ."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*2.*",
+  "regex_original": ".*1.*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (monochrome) | varies by solution (binary or capture-group length) | binary (black/white)",
+  "author": "dln385",
+  "source_url": "https://web.archive.org/web/20160304150114/https://imgur.com/a/QWMGi",
+  "notes": "Regex printed in the corner of an album image; album diagram shows quadrant layout 2|1/3|4 (Cartesian quadrants II I / III IV). Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code. README example. README: quadrants numbered 0 1 / 2 3. Default regex in code. Board code: 2 top left, 1 top right, 3 bottom left, 4 bottom right. Also published by: MaximaxII (r/dailyprogrammer #178 comment) (.*1.*, Math 2|1/3|4) <https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/>; Philip Deegan (fragex) (.*1.*, Base-0 reading order 0|1/2|3) <https://raw.githubusercontent.com/PhilipDeegan/fragex/master/README.md>; bartekmaraszek (.*1.*, Math 2|1/3|4) <https://raw.githubusercontent.com/bartekmaraszek/fractals/master/src/main/java/Fractal.java>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*?2(.*)",
+  "regex_original": ".*?1(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture-group lengths",
+  "author": "dln385",
+  "source_url": "https://web.archive.org/web/20160304150114/https://imgur.com/a/QWMGi",
+  "notes": "Regex printed in the corner of an album image; album diagram shows quadrant layout 2|1/3|4 (Cartesian quadrants II I / III IV)."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*2(.*)",
+  "regex_original": ".*1(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture-group lengths | capture groups 1–3 → R, G, B (full-string match) | sum of capture-group lengths × 50 → red",
+  "author": "dln385",
+  "source_url": "https://web.archive.org/web/20160304150114/https://imgur.com/a/QWMGi",
+  "notes": "Regex printed in the corner of an album image; album diagram shows quadrant layout 2|1/3|4 (Cartesian quadrants II I / III IV). Usage example in the published source; DIGITS = {2,1,3,4} in top-left, top-right, bottom-left, bottom-right order. Hard-coded/example regex in code. Digits assigned by the angle of the cell from the centre (1 upper right, 2 upper left, 3 lower left, 4 lower right → Math); the current level digit is placed before the finer digits, so addresses are coarse-first as usual. Also published by: dln385 (.*1(.*), Math 2|1/3|4) <https://web.archive.org/web/20160312084929id_/https://sourceforge.net/p/regexfractals/code/ci/default/tree/src/main/RegExImage.java>; dogeplusplus (.*1(.*), Math 2|1/3|4) <https://raw.githubusercontent.com/dogeplusplus/regex-fractal-cuda/master/regex_fractal_native.py>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".(23|32|14|41).*",
+  "regex_original": ".(13|31|24|42).*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (monochrome)",
+  "author": "dln385",
+  "source_url": "https://web.archive.org/web/20160304150114/https://imgur.com/a/QWMGi",
+  "notes": "Regex printed in the corner of an album image; album diagram shows quadrant layout 2|1/3|4 (Cartesian quadrants II I / III IV)."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".(?:23|32|14|41)(.*)",
+  "regex_original": ".(?:13|31|24|42)(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture-group lengths",
+  "author": "dln385",
+  "source_url": "https://web.archive.org/web/20160304150114/https://imgur.com/a/QWMGi",
+  "notes": "Regex printed in the corner of an album image; album diagram shows quadrant layout 2|1/3|4 (Cartesian quadrants II I / III IV)."
+ },
+ {
+  "name": "Space Invaders",
+  "regex_reading_order": ".*(23|14).*",
+  "regex_original": ".*(13|24).*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "not stated",
+  "author": "seriously_for_work (r/compsci comment)",
+  "source_url": "https://web.archive.org/web/20150309010457/http://www.reddit.com/r/compsci/comments/21ife7/regex_fractals_source_code/",
+  "notes": "Numbering assumed to be that of dln385's album/source (Math), not stated in the comment."
+ },
+ {
+  "name": "ninja star (per reply)",
+  "regex_reading_order": "(43|31|24|12)",
+  "regex_original": "(43|32|14|21)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "not stated",
+  "author": "monoglot (r/compsci comment)",
+  "source_url": "https://web.archive.org/web/20150309010457/http://www.reddit.com/r/compsci/comments/21ife7/regex_fractals_source_code/",
+  "notes": "Numbering assumed to be that of dln385's album/source (Math), not stated in the comment."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "([23]+)(\\1|[1])",
+  "regex_original": "([13]+)(\\1|[2])",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "not stated",
+  "author": "stevage (r/compsci comment)",
+  "source_url": "https://web.archive.org/web/20150309012433/http://www.reddit.com/r/compsci/comments/21f5f0/regex_fractals/",
+  "notes": "Numbering assumed to be that of dln385's album (Math), not stated in the comment."
+ },
+ {
+  "name": "curls",
+  "regex_reading_order": "[23][14][^2][^1][^3][^4]",
+  "regex_original": "[13][24][^1][^2][^3][^4]",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "not stated | default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode | binary (challenge); extra challenge: colour by capture-group length",
+  "author": "stevage (r/compsci comment)",
+  "source_url": "https://web.archive.org/web/20150309012433/http://www.reddit.com/r/compsci/comments/21f5f0/regex_fractals/",
+  "notes": "Found with the 512×512 CodePen fork (anon/pen/yfeFB); that pen's code numbers quadrants 3|4/2|1, while the later r/dailyprogrammer challenge uses this regex with Math numbering. Numbering therefore uncertain. Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4. Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code. Also published by: Jeff Verkamp (jverkamp.com) ([13][24][^1][^2][^3][^4], Math 2|1/3|4) <https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt>; r/dailyprogrammer challenge #178 (credit u/skeeto) ([13][24][^1][^2][^3][^4], Math 2|1/3|4) <https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "([23])....\\1",
+  "regex_original": "([13])....\\1",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "not stated",
+  "author": "stevage (r/compsci comment)",
+  "source_url": "https://web.archive.org/web/20150309012433/http://www.reddit.com/r/compsci/comments/21f5f0/regex_fractals/",
+  "notes": "Comment: \"try different numbers of dots\". Same numbering caveat as above."
+ },
+ {
+  "name": "self-similar",
+  "regex_reading_order": "(.)\\1..\\1",
+  "regex_original": "(.)\\1..\\1",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "not stated | default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode | binary (challenge); extra challenge: colour by capture-group length",
+  "author": "stevage (r/compsci comment)",
+  "source_url": "https://web.archive.org/web/20150309012433/http://www.reddit.com/r/compsci/comments/21f5f0/regex_fractals/",
+  "notes": "Same numbering caveat as above. Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4. Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code. Also published by: Jeff Verkamp (jverkamp.com) ((.)\\1..\\1, Math 2|1/3|4) <https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt>; r/dailyprogrammer challenge #178 (credit u/skeeto) ((.)\\1..\\1, Math 2|1/3|4) <https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "1",
+  "regex_original": "1",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "1(2*)(4*)(3*)",
+  "regex_original": "1(2*)(3*)(4*)",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(1+2+)|(4+3+)",
+  "regex_original": "(1+2+)|(3+4+)",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*(41|14)(.*)",
+  "regex_original": ".*(31|13)(.*)",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(3[^3]{2}2+)",
+  "regex_original": "(4[^4]{2}2+)",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "([14][23]|[23][14]){4}$",
+  "regex_original": "([13][24]|[24][13]){4}$",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:(.)\\2+)+)",
+  "regex_original": "((?:(.)\\2+)+)",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:41|14|23|32)+)()(.*)",
+  "regex_original": "((?:31|13|24|42)+)()(.*)",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(?=((?:14|41)*))(?=((?:23|32)*))(?=([14]*[23]*))",
+  "regex_original": "(?=((?:13|31)*))(?=((?:24|42)*))(?=([13]*[24]*))",
+  "numbering_original": "1|2/4|3",
+  "colour_mode": "capture groups 1–3 → R, G, B (32 × group length)",
+  "author": "Sjoerd Visscher",
+  "source_url": "https://web.archive.org/web/20151008072452/http://sjoerdvisscher.handcraft.com/regexfractal.html",
+  "notes": "Example link on the page. Numbering derived from page code: digit = 1 + (xb != yb) + 2·yb → 1|2/4|3. JS \\2 refers to the (.) group."
+ },
+ {
+  "name": "sierpinski",
+  "regex_reading_order": "2",
+  "regex_original": "1",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture groups 1–3 → R, G, B | default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode | binary (early-match blocks, single colour)",
+  "author": "Christian Perfect (christianp)",
+  "source_url": "http://christianp.github.io/regex-fractals/",
+  "notes": "\"Some to try\" list. Code builds addresses as path+1 (top right), +2 (top left), +3 (bottom left), +4 (bottom right). Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4. Example on blog post. Diagram shows 22 21 / 23 24 top-left block → Math numbering. Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering. Also published by: Jeff Verkamp (jverkamp.com) (1, Math 2|1/3|4) <https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt>; Jamie J Quinn (1, Math 2|1/3|4) <https://jamiejquinn.com/regularly-expressional-fractalations/>; Jamie J Quinn (1, Math 2|1/3|4) <https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*)2(.*)",
+  "regex_original": "(.*)1(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture groups 1–3 → R, G, B",
+  "author": "Christian Perfect (christianp)",
+  "source_url": "http://christianp.github.io/regex-fractals/",
+  "notes": "\"Some to try\" list. Code builds addresses as path+1 (top right), +2 (top left), +3 (bottom left), +4 (bottom right)."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:21|13|34|42)+)",
+  "regex_original": "((?:12|23|34|41)+)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture groups 1–3 → R, G, B",
+  "author": "Christian Perfect (christianp)",
+  "source_url": "http://christianp.github.io/regex-fractals/",
+  "notes": "\"Some to try\" list. Code builds addresses as path+1 (top right), +2 (top left), +3 (bottom left), +4 (bottom right)."
+ },
+ {
+  "name": "more-boxes",
+  "regex_reading_order": "(23|32|14|41)",
+  "regex_original": "(13|31|24|42)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture groups 1–3 → R, G, B | default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode | fixed colours, optional \"crazy\" function (address as integer × colour)",
+  "author": "Christian Perfect (christianp)",
+  "source_url": "http://christianp.github.io/regex-fractals/",
+  "notes": "\"Some to try\" list. Code builds addresses as path+1 (top right), +2 (top left), +3 (bottom left), +4 (bottom right). Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4. README example. Code comment: quadrants 2|1/3|4. Also published by: Jeff Verkamp (jverkamp.com) ((13|31|24|42), Math 2|1/3|4) <https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt>; Maike de Paula Santos (maikeps) ((13|31|24|42), Math 2|1/3|4) <https://raw.githubusercontent.com/maikeps/fractality/master/README.md>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:23|32|14|41)+)",
+  "regex_original": "((?:13|31|24|42)+)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture groups 1–3 → R, G, B | varies by solution (binary or capture-group length)",
+  "author": "Christian Perfect (christianp)",
+  "source_url": "http://christianp.github.io/regex-fractals/",
+  "notes": "\"Some to try\" list. Code builds addresses as path+1 (top right), +2 (top left), +3 (bottom left), +4 (bottom right). Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code. Also published by: TieSoul (r/dailyprogrammer #178 comment) (((?:13|31|24|42)+), Math 2|1/3|4) <https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*)4[^4](.+)",
+  "regex_original": "(.*)4[^4](.+)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "capture groups 1–3 → R, G, B",
+  "author": "Christian Perfect (christianp)",
+  "source_url": "http://christianp.github.io/regex-fractals/",
+  "notes": "\"Some to try\" list. Code builds addresses as path+1 (top right), +2 (top left), +3 (bottom left), +4 (bottom right)."
+ },
+ {
+  "name": "four-corners",
+  "regex_reading_order": "((.)(\\2*))",
+  "regex_original": "((.)(\\2*))",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "left-right",
+  "regex_reading_order": "^[34]*1(.*)",
+  "regex_original": "^[34]*2(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "jagged",
+  "regex_reading_order": "(21)",
+  "regex_original": "(12)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "double-sierpinski",
+  "regex_reading_order": "(2.*1|1.*2)",
+  "regex_original": "(1.*2|2.*1)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "ones-then-twos",
+  "regex_reading_order": "^[34]*[234]*[34]*[134]*[34]*$",
+  "regex_original": "^[34]*[134]*[34]*[234]*[34]*$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "ascending",
+  "regex_reading_order": "^2*1*3*4*$",
+  "regex_original": "^1*2*3*4*$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "no-one",
+  "regex_reading_order": "^[^2]*$",
+  "regex_original": "^[^1]*$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "even-sum",
+  "regex_reading_order": "^(1|4|[23][14]*[23])*$",
+  "regex_original": "^(2|4|[13][24]*[13])*$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "odd-sum",
+  "regex_reading_order": "^(1|4|[23][14]*[23])*[23](1|4|[23][14]*[23])*$",
+  "regex_original": "^(2|4|[13][24]*[13])*[13](2|4|[13][24]*[13])*$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "ones-at-the-end",
+  "regex_reading_order": "2$",
+  "regex_original": "1$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "thumbsup",
+  "regex_reading_order": ".*2*1[^14]34*(.*)",
+  "regex_original": ".*1*2[^24]34*(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode | varies by solution (binary or capture-group length)",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4. Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code. Also published by: EpicDavi (r/dailyprogrammer #178 comment) (.*1*2[^24]34*(.*), Math 2|1/3|4) <https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/>"
+ },
+ {
+  "name": "boxes",
+  "regex_reading_order": "(?:23|32)(.*)",
+  "regex_original": "(?:13|31)(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "spiky",
+  "regex_reading_order": "(21|13|34)",
+  "regex_original": "(12|23|34)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "sierpinski-nest",
+  "regex_reading_order": "4[^4][^4]1(.*)",
+  "regex_original": "4[^4][^4]2(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "boxes-remainder",
+  "regex_reading_order": "(?:23|32|14|41)(.*)",
+  "regex_original": "(?:13|31|24|42)(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "squared-carpet",
+  "regex_reading_order": "(23|32)",
+  "regex_original": "(13|31)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode | fixed colours, optional \"crazy\" function (address as integer × colour)",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4. README example. Code comment: quadrants 2|1/3|4. Also published by: Maike de Paula Santos (maikeps) ((13|31), Math 2|1/3|4) <https://raw.githubusercontent.com/maikeps/fractality/master/README.md>"
+ },
+ {
+  "name": "outlined",
+  "regex_reading_order": "^(2[214]|1[24]|4[21]|32)*$",
+  "regex_original": "^(1[124]|2[14]|4[12]|31)*$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "figure-eights",
+  "regex_reading_order": "^(?:..)*(?:[23][23]|[14][14])((?:..)*)$",
+  "regex_original": "^(?:..)*(?:[13][13]|[24][24])((?:..)*)$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "scanlines",
+  "regex_reading_order": "^[23]*[14]*$",
+  "regex_original": "^[13]*[24]*$",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "default white, by-length (capture groups → G/R/B) or common-voting; full or short (early-match) mode",
+  "author": "Jeff Verkamp (jverkamp.com)",
+  "source_url": "https://raw.githubusercontent.com/jpverkamp/small-projects/master/blog/regex-fractal.rkt",
+  "notes": "Named regex in regex-fractal.rkt linked from https://blog.jverkamp.com/2014/10/05/regular-expression-fractals/. Code: top-left 2, top-right 1, bottom-left 3, bottom-right 4."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "[23][14][23]",
+  "regex_original": "[13][24][13]",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://jamiejquinn.com/regularly-expressional-fractalations/",
+  "notes": "Example on blog post. Diagram shows 22 21 / 23 24 top-left block → Math numbering. Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering. Also published by: Jamie J Quinn ([13][24][13], Math 2|1/3|4) <https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "21|12|34|43",
+  "regex_original": "12|21|34|43",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://jamiejquinn.com/regularly-expressional-fractalations/",
+  "notes": "Example on blog post. Diagram shows 22 21 / 23 24 top-left block → Math numbering. Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering. Also published by: Jamie J Quinn (12|21|34|43, Math 2|1/3|4) <https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "23|14",
+  "regex_original": "13|24",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://jamiejquinn.com/regularly-expressional-fractalations/",
+  "notes": "Example on blog post. Diagram shows 22 21 / 23 24 top-left block → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "23|32|14|41",
+  "regex_original": "13|31|24|42",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://jamiejquinn.com/regularly-expressional-fractalations/",
+  "notes": "Example on blog post. Diagram shows 22 21 / 23 24 top-left block → Math numbering. Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering. Also published by: Jamie J Quinn (13|31|24|42, Math 2|1/3|4) <https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "[34]+1",
+  "regex_original": "[34]+2",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://jamiejquinn.com/regularly-expressional-fractalations/",
+  "notes": "Example on blog post. Diagram shows 22 21 / 23 24 top-left block → Math numbering. Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering. Also published by: Jamie J Quinn ([34]+2, Math 2|1/3|4) <https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "12",
+  "regex_original": "21",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "41",
+  "regex_original": "42",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "^[34]*1",
+  "regex_original": "^[34]*2",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "21|23|24",
+  "regex_original": "12|13|14",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "[23][14]",
+  "regex_original": "[13][24]",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "23|32",
+  "regex_original": "13|31",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour) | binary or match count / address length (magenta)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering. Default regex in fregex.html. Code: 1 top right, 2 top left, 3 bottom left, 4 bottom right. Also published by: tonygaetani (13|31, Math 2|1/3|4) <https://raw.githubusercontent.com/tonygaetani/fregex/master/fregex.html>"
+ },
+ {
+  "name": "",
+  "regex_reading_order": "4[^4][^4]1",
+  "regex_original": "4[^4][^4]2",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "^2[214]|1[24]|4[21]|32",
+  "regex_original": "^1[124]|2[14]|4[12]|31",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "[23][14]|[14][23]",
+  "regex_original": "[13][24]|[24][13]",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "21",
+  "regex_original": "12",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "21|12",
+  "regex_original": "12|21",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "binary (early-match blocks, single colour)",
+  "author": "Jamie J Quinn",
+  "source_url": "https://raw.githubusercontent.com/JamieJQuinn/regex-fractals/master/main.js",
+  "notes": "Preset list in main.js (random preset on load). Code: digits 1 or 4 move right, 3 or 4 move down → Math numbering."
+ },
+ {
+  "name": "looks a bit like the Mandelbrot set",
+  "regex_reading_order": ".*([23][14]|[14][23]).*\\1.*",
+  "regex_original": ".*([13][24]|[24][13]).*\\1.*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "galaktos (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "Mandelbrot-like, with colours",
+  "regex_reading_order": "(.*)([23][14]|[14][23]).*\\2.*",
+  "regex_original": "(.*)([13][24]|[24][13]).*\\2.*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "galaktos (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*(?:23|32)(.*)",
+  "regex_original": ".*(?:13|31)(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "wadehn (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*(21|13|34).*",
+  "regex_original": ".*(12|23|34).*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "MaximaxII (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*?)([14]+)(.*)",
+  "regex_original": "(.*?)([24]+)(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "G33kDude (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*114.*",
+  "regex_original": ".*224.*",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "le_donger (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*4[^4][^4]1(.*)",
+  "regex_original": ".*4[^4][^4]2(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "TieSoul / 0x746d616e (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "([^3]+)(\\1+)",
+  "regex_original": "([^3]+)(\\1+)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "varies by solution (binary or capture-group length)",
+  "author": "TieSoul (r/dailyprogrammer #178 comment)",
+  "source_url": "https://web.archive.org/web/20170211053706/https://www.reddit.com/r/dailyprogrammer/comments/2fkh8u/9052014_challenge_178_hard_regular_expression/",
+  "notes": "Challenge refers to dln385 album (Math numbering); several solutions use Math numbering in code."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(2+)",
+  "regex_original": "(1+)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*)(2+)(.*)",
+  "regex_original": "(.*)(1+)(.*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*)((?:12|24|43|31)+)(.*)",
+  "regex_original": "(.*)((?:01|12|23|30)+)(.*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:12|21|14|41|13|31|43|34|24|42)+)(.*)(\\1)",
+  "regex_original": "((?:01|10|02|20|03|30|23|32|12|21)+)(.*)(\\1)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:12|21|14|41|13|31|43|34|24|42|1|24|23|44|33)+)(.*)(\\1)",
+  "regex_original": "((?:01|10|02|20|03|30|23|32|12|21|0|12|13|22|33)+)(.*)(\\1)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.+)((?:12|24|43|31)+)(.+)",
+  "regex_original": "(.+)((?:01|12|23|30)+)(.+)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(12|24|43|31)(.*)",
+  "regex_original": "(01|12|23|30)(.*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:12|21|14|41|13|31|43|34|24|42|232|141)+)(.*)",
+  "regex_original": "((?:01|10|02|20|03|30|23|32|12|21|131|020)+)(.*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:121|141|131|242|232|212|414|424|434|313|323|343|111|222|444|333)+)",
+  "regex_original": "((?:010|020|030|121|131|101|202|212|232|303|313|323|000|111|222|333)+)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:121|141|131|242|232|212|414|424|434|313|323|343|111|222|444|333))({1,3})(.{0,2})",
+  "regex_original": "((?:010|020|030|121|131|101|202|212|232|303|313|323|000|111|222|333))({1,3})(.{0,2})",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*)((?:12|21|24|42|43|34|31|13)+)(.{1,3})",
+  "regex_original": "(.*)((?:01|10|12|21|23|32|30|03)+)(.{1,3})",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*)((?:114|121|122|211|212|223|242|244|422|424|441|434|433|344|343|332|313|311|133|131)+)(.*)",
+  "regex_original": "(.*)((?:002|010|011|100|101|113|121|122|211|212|220|232|233|322|323|331|303|300|033|030)+)(.*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:122|124|142|144|143|134|133|211|213|231|234|233|244|243|411|412|413|421|422|431|433|311|312|321|324|322|342|344)+)",
+  "regex_original": "((?:011|012|021|022|023|032|033|100|103|130|132|133|122|123|200|201|203|210|211|230|233|300|301|310|312|311|321|322)+)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(.*)((?:11|14|41|44|22|23|32|33))(4*)",
+  "regex_original": "(.*)((?:00|02|20|22|11|13|31|33))(2*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:11|14|41|44)+)((?:22|23|32|33)*)((?:12|24|43|31)*)",
+  "regex_original": "((?:00|02|20|22)+)((?:11|13|31|33)*)((?:01|12|23|30)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:11|14|41|44)*)((?:22|23|32|33)*)((?:12|24|43|31)*)",
+  "regex_original": "((?:00|02|20|22)*)((?:11|13|31|33)*)((?:01|12|23|30)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:114|121|122|211|212|223|242|244|422|424|441|434|433|344|343|332|313|311|133|131)+)((?:123|124|141|132|134|214|213|232|241|243|421|423|414|431|432|312|314|323|341|342)*)((?:142|143|231|234|412|413|321|324)*)",
+  "regex_original": "((?:002|010|011|100|101|113|121|122|211|212|220|232|233|322|323|331|303|300|033|030)+)((?:013|012|020|031|032|102|103|131|120|123|210|213|202|230|231|301|302|313|320|321)*)((?:021|023|130|132|201|203|310|312)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:114|121|122|211|212|223|242|244|422|424|441|434|433|344|343|332|313|311|133|131)*)((?:123|124|141|132|134|214|213|232|241|243|421|423|414|431|432|312|314|323|341|342)*)((?:142|143|231|234|412|413|321|324)*)",
+  "regex_original": "((?:002|010|011|100|101|113|121|122|211|212|220|232|233|322|323|331|303|300|033|030)*)((?:013|012|020|031|032|102|103|131|120|123|210|213|202|230|231|301|302|313|320|321)*)((?:021|023|130|132|201|203|310|312)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:121|123|141|144|212|214|232|233|343|341|323|322|434|432|411|414)+)",
+  "regex_original": "((?:010|013|020|022|101|102|131|133|323|320|313|311|232|231|200|202)+)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:121|123|141|144|434|432|411|414)*)((?:212|214|232|233|343|341|323|322)*)",
+  "regex_original": "((?:010|013|020|022|232|231|200|202)*)((?:101|102|131|133|323|320|313|311)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:12|13|21|24|42|43|34|31)+)((?:14|41)*)((?:23|32)*)",
+  "regex_original": "((?:01|03|10|12|21|23|32|30)+)((?:02|20)*)((?:13|31)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "((?:12|24|43|31)+)((?:11|22|44|33)*)((?:13|34|42|21)*)",
+  "regex_original": "((?:01|12|23|30)+)((?:00|11|22|33)*)((?:03|32|21|10)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(2+)((?:11|22|44|33)*)((?:12|21|14|41|31|13)*)",
+  "regex_original": "(1+)((?:00|11|22|33)*)((?:01|10|02|20|30|03)*)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(2+)((?:11|22|44|33)*)((?:12|21|24|42|43|34|13|31)+)",
+  "regex_original": "(1+)((?:00|11|22|33)*)((?:01|10|12|21|23|32|03|30)+)",
+  "numbering_original": "0|1/3|2 (0–3, clockwise from top left)",
+  "colour_mode": "modes: black/white, depth (match length), RGB capture, HSB capture",
+  "author": "Nick Condron & Ben Switlick",
+  "source_url": "https://raw.githubusercontent.com/NickCondron/regex-fractals/master/RegexFractal/data/regexes.txt",
+  "notes": "Saved-regex list (Page Up/Down). Code labels top-left 0, top-right 1, bottom-right 2, bottom-left 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(13|42|34|21)",
+  "regex_original": "(23|41|34|12)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "fixed colours, optional \"crazy\" function (address as integer × colour)",
+  "author": "Maike de Paula Santos (maikeps)",
+  "source_url": "https://raw.githubusercontent.com/maikeps/fractality/master/README.md",
+  "notes": "README example. Code comment: quadrants 2|1/3|4."
+ },
+ {
+  "name": "",
+  "regex_reading_order": "(2)",
+  "regex_original": "(1)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "fixed colours, optional \"crazy\" function (address as integer × colour)",
+  "author": "Maike de Paula Santos (maikeps)",
+  "source_url": "https://raw.githubusercontent.com/maikeps/fractality/master/README.md",
+  "notes": "README example. Code comment: quadrants 2|1/3|4."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*(23|32|14|41).*",
+  "regex_original": ".*(12|21|03|30).*",
+  "numbering_original": "Base-0 reading order 0|1/2|3",
+  "colour_mode": "binary (black/white)",
+  "author": "Philip Deegan (fragex)",
+  "source_url": "https://raw.githubusercontent.com/PhilipDeegan/fragex/master/README.md",
+  "notes": "README example. README: quadrants numbered 0 1 / 2 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*(.)\\1.*",
+  "regex_original": ".*(.)\\1.*",
+  "numbering_original": "Base-0 reading order 0|1/2|3",
+  "colour_mode": "binary (black/white)",
+  "author": "Philip Deegan (fragex)",
+  "source_url": "https://raw.githubusercontent.com/PhilipDeegan/fragex/master/README.md",
+  "notes": "README example. README: quadrants numbered 0 1 / 2 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*(11|44).*",
+  "regex_original": ".*(00|33).*",
+  "numbering_original": "Base-0 reading order 0|1/2|3",
+  "colour_mode": "binary (black/white)",
+  "author": "Philip Deegan (fragex)",
+  "source_url": "https://raw.githubusercontent.com/PhilipDeegan/fragex/master/README.md",
+  "notes": "README example. README: quadrants numbered 0 1 / 2 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*1.*4.*",
+  "regex_original": ".*0.*3.*",
+  "numbering_original": "Base-0 reading order 0|1/2|3",
+  "colour_mode": "binary (black/white)",
+  "author": "Philip Deegan (fragex)",
+  "source_url": "https://raw.githubusercontent.com/PhilipDeegan/fragex/master/README.md",
+  "notes": "README example. README: quadrants numbered 0 1 / 2 3."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*(?:23|312)(.*)",
+  "regex_original": ".*(?:13|321)(.*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "sum of capture-group lengths × 50 → red",
+  "author": "dogeplusplus",
+  "source_url": "https://raw.githubusercontent.com/dogeplusplus/regex-fractal-cuda/master/regex_fractal_native.py",
+  "notes": "Hard-coded/example regex in code. Digits assigned by the angle of the cell from the centre (1 upper right, 2 upper left, 3 lower left, 4 lower right → Math); the current level digit is placed before the finer digits, so addresses are coarse-first as usual."
+ },
+ {
+  "name": "",
+  "regex_reading_order": ".*?2(.p*)",
+  "regex_original": ".*?1(.p*)",
+  "numbering_original": "Math 2|1/3|4",
+  "colour_mode": "coloured according to the number of digits that match the regex",
+  "author": "Enrique Zeleny (Wolfram Demonstrations Project, 2014)",
+  "source_url": "https://demonstrations.wolfram.com/GeneratingFractalsWithRegularExpressions/",
+  "notes": "Regex read from the demonstration snapshot image; \"p\" may be a rendering artefact. Demonstration text: array A = 2|1/3|4."
+ }
+]

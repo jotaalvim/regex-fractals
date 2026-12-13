@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import { PALETTE_ORDER, paletteName, paletteTheme } from '../color'
 import { compileDistance, distanceOfAddress } from '../editDistance'
 import { compileRegex, inspectAddress, type Inspection } from '../regex'
-import { PRESETS, resolvePattern, type Preset } from '../presets'
+import { PRESETS, resolvePattern, squarePattern, type Preset } from '../presets'
 import { SHAPE_ORDER, SHAPES, cellCount, shapeAlphabet } from '../shapes'
 import { SQUARE_SCHEMES } from '../shapes/grid'
 import type { ColorMode, PaletteId, ShapeId, SquareScheme, ThemeName } from '../types'
 import type { RenderStats } from '../render/engine'
 import { ShapeDiagram } from './Diagrams'
+import { Gallery } from './Gallery'
 import { Stage } from './Stage'
+import type { GalleryEntry } from '../gallery/catalog'
 
 const MODES: { id: ColorMode; label: string; hint: string }[] = [
   {
@@ -152,6 +154,19 @@ export function App() {
     setPresetId(preset.id)
   }
 
+  function loadGallery(entry: GalleryEntry) {
+    const pattern = squarePattern(entry.regex, scheme)
+    const squareDepth =
+      shape === 'square'
+        ? Math.min(SHAPES.square.maxDepth, Math.max(SHAPES.square.minDepth, depth))
+        : SHAPES.square.defaultDepth
+    setShape('square')
+    setDepth(squareDepth)
+    setPattern(pattern)
+    setPresetId(null)
+    if (entry.mappedMode) setMode(entry.mappedMode)
+  }
+
   function onScheme(next: SquareScheme) {
     setScheme(next)
     if (shape !== 'square' || !presetId) return
@@ -217,6 +232,7 @@ export function App() {
           >
             Controls
           </button>
+          <Gallery palette={palette} theme={theme} onLoad={loadGallery} />
           <AboutMenu />
           <SettingsMenu
             palette={palette}

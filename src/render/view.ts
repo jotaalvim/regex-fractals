@@ -30,7 +30,9 @@ export function fitGrid(n: number, cssW: number, cssH: number): GridView {
   const pad = 0.05
   const box = drawingBox(cssW, cssH)
   const fit = Math.min(box.w * (1 - 2 * pad), box.h * (1 - 2 * pad)) / n
-  const cell = fit >= 1 ? Math.floor(fit) : Math.max(fit, 0)
+  // Fractional cells keep the grid filling the box. Flooring to whole pixels
+  // made depth 9 smaller than depth 8 (512px vs 768px in an ~800px box).
+  const cell = Math.max(fit, 0)
   const dest = cell * n
   return {
     kind: 'grid',

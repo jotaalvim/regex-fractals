@@ -106,9 +106,11 @@ export function pickAddress(
 ): string | null {
   if (view.kind === 'grid') {
     if (view.cell <= 0) return null
-    const col = Math.floor((cssX - view.ox) / view.cell)
-    const row = Math.floor((cssY - view.oy) / view.cell)
-    if (col < 0 || row < 0 || col >= view.n || row >= view.n) return null
+    const maxX = view.ox + view.n * view.cell
+    const maxY = view.oy + view.n * view.cell
+    if (cssX < view.ox || cssY < view.oy || cssX >= maxX || cssY >= maxY) return null
+    const col = Math.min(view.n - 1, Math.floor((cssX - view.ox) / view.cell))
+    const row = Math.min(view.n - 1, Math.floor((cssY - view.oy) / view.cell))
     return gridAddress(shape, col, row, depth, scheme)
   }
   const [x, y] = fromCanvas(view, cssX, cssY)
