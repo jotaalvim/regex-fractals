@@ -1,5 +1,10 @@
+import { cubeDiagram } from '../shapes/cube'
 import { SQUARE_SCHEMES } from '../shapes/grid'
-import type { ShapeId, SquareScheme } from '../types'
+import { hyperbolicDiagram } from '../shapes/hyperbolic'
+import { penroseDiagram } from '../shapes/penrose'
+import { pinwheelDiagram } from '../shapes/pinwheel'
+import { tri9Diagram } from '../shapes/tri9'
+import type { Point, ShapeId, SquareScheme } from '../types'
 
 function hexPoints(cx: number, cy: number, r: number): string {
   const pts: string[] = []
@@ -187,6 +192,42 @@ function PolarDiagram() {
   )
 }
 
+function Fitted({ cells, font = 9 }: { cells: { label: string; points: Point[] }[]; font?: number }) {
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  for (const cell of cells) {
+    for (const p of cell.points) {
+      minX = Math.min(minX, p.x)
+      minY = Math.min(minY, p.y)
+      maxX = Math.max(maxX, p.x)
+      maxY = Math.max(maxY, p.y)
+    }
+  }
+  const span = Math.max(maxX - minX, maxY - minY) || 1
+  const scale = 84 / span
+  const ox = 50 - ((minX + maxX) / 2) * scale
+  const oy = 50 + ((minY + maxY) / 2) * scale
+  const map = (p: Point) => `${(ox + p.x * scale).toFixed(2)},${(oy - p.y * scale).toFixed(2)}`
+  return (
+    <g fontSize={font}>
+      {cells.map((cell) => {
+        const cx = cell.points.reduce((sum, p) => sum + p.x, 0) / cell.points.length
+        const cy = cell.points.reduce((sum, p) => sum + p.y, 0) / cell.points.length
+        return (
+          <g key={cell.label + cx.toFixed(3) + cy.toFixed(3)}>
+            <polygon points={cell.points.map(map).join(' ')} className="cell" />
+            <text x={ox + cx * scale} y={oy - cy * scale} textAnchor="middle" dominantBaseline="central">
+              {cell.label}
+            </text>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 export function ShapeDiagram({ shape, scheme }: { shape: ShapeId; scheme: SquareScheme }) {
   return (
     <svg viewBox="0 0 100 100" className="diagram" aria-hidden="true">
@@ -196,6 +237,11 @@ export function ShapeDiagram({ shape, scheme }: { shape: ShapeId; scheme: Square
       {shape === 'carpet' && <CarpetDiagram />}
       {shape === 'pentagon' && <PentagonDiagram />}
       {shape === 'polar' && <PolarDiagram />}
+      {shape === 'penrose' && <Fitted cells={penroseDiagram()} font={7} />}
+      {shape === 'pinwheel' && <Fitted cells={pinwheelDiagram()} />}
+      {shape === 'cube' && <Fitted cells={cubeDiagram()} />}
+      {shape === 'tri9' && <Fitted cells={tri9Diagram()} font={7} />}
+      {shape === 'hyperbolic' && <Fitted cells={hyperbolicDiagram()} />}
     </svg>
   )
 }

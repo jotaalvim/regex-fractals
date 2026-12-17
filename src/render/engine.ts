@@ -8,15 +8,12 @@ import {
   gridAddress,
   gridCell,
   gridSize,
+  locate,
   maxDigit,
   shapeAlphabet,
   shapeBounds,
 } from '../shapes'
-import { compileDistance, createDistanceQuery } from '../editDistance'
-import { hitHex } from '../shapes/hex'
-import { hitPentagon } from '../shapes/pentagon'
-import { hitPolar } from '../shapes/polar'
-import { hitTriangle } from '../shapes/triangle'
+import { compileDistance, createDistanceQuery, type DistanceQuery } from '../editDistance'
 import { fitBounds, fitGrid, fromCanvas, screenBox, toCanvas, type View } from './view'
 
 export type RenderStats = {
@@ -114,11 +111,7 @@ export function pickAddress(
     return gridAddress(shape, col, row, depth, scheme)
   }
   const [x, y] = fromCanvas(view, cssX, cssY)
-  if (shape === 'hex') return hitHex(x, y, depth)
-  if (shape === 'triangle') return hitTriangle(x, y, depth)
-  if (shape === 'pentagon') return hitPentagon(x, y, depth)
-  if (shape === 'polar') return hitPolar(x, y, depth)
-  return null
+  return locate(shape, x, y, depth, scheme)
 }
 
 export function paintHighlight(
@@ -136,7 +129,7 @@ export function paintHighlight(
 ) {
   const ctx = prepare(canvas, cssW, cssH)
   ctx.clearRect(0, 0, cssW, cssH)
-  if (!opts.address || opts.address.length !== opts.depth) return
+  if (!opts.address || opts.address.length > opts.depth) return
 
   const mark = (draw: () => void) => {
     ctx.save()
@@ -214,9 +207,25 @@ function renderDistance(
   const nGrid = gridSize(shape, depth)
   const total = cellCount(shape, depth)
   const t0 = performance.now()
-  const query = compiled.impossible ? null : createDistanceQuery(compiled.machine, depth)
-  const digits = new Int16Array(depth)
   const width = alphabet.length
+  const uniform = width ** depth === total
+  const queries: DistanceQuery[] = []
+  const buffers: Int16Array[] = []
+  const score = (address: string): number | null => {
+    const n = address.length
+    let query = queries[n]
+    if (!query) query = queries[n] = createDistanceQuery(compiled.machine, n)
+    let buf = buffers[n]
+    if (!buf) buf = buffers[n] = new Int16Array(n)
+    for (let i = 0; i < n; i++) {
+      const digit = alphabet.indexOf(address[i])
+      if (digit < 0) return null
+      buf[i] = digit
+    }
+    return query.distance(buf)
+  }
+  const digits = new Int16Array(depth)
+  if (uniform && !compiled.impossible) queries[depth] = createDistanceQuery(compiled.machine, depth)
 
   let image: ImageData | null = null
   let data: Uint8ClampedArray | null = null
@@ -288,10 +297,15 @@ function renderDistance(
     let steps = 0
     const stride = view.kind === 'grid' ? 63 : 31
     while (processed < total) {
-      const address = addressOf()
-      const dist = query ? query.distance(digits) : null
+      const address = uniform ? addressOf() : addressFromIndex(shape, processed, depth)
+      const dist =
+        uniform && compiled.impossible
+          ? null
+          : uniform
+            ? (queries[depth]?.distance(digits) ?? null)
+            : score(address)
       if (dist === 0) matches++
-      const ri = dist === null ? null : distanceRampIndex(dist, depth, invert)
+      const ri = dist === null ? null : distanceRampIndex(dist, uniform ? depth : Math.max(1, address.length), invert)
       if (view.kind === 'grid' && data) {
         const cell = gridCell(shape, address, scheme)
         if (cell && ri !== null) writeRGB(data, cell.row * view.n + cell.col, ramp.rgb[ri])
@@ -310,7 +324,7 @@ function renderDistance(
         }
       }
       processed++
-      if (processed < total) bump()
+      if (uniform && processed < total) bump()
       steps++
       if ((steps & stride) === 0 && performance.now() - frameStart > FRAME_MS) break
     }

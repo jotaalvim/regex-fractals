@@ -1,4 +1,15 @@
-export type ShapeId = 'hex' | 'square' | 'triangle' | 'carpet' | 'pentagon' | 'polar'
+export type ShapeId =
+  | 'hex'
+  | 'square'
+  | 'triangle'
+  | 'carpet'
+  | 'pentagon'
+  | 'polar'
+  | 'penrose'
+  | 'pinwheel'
+  | 'cube'
+  | 'tri9'
+  | 'hyperbolic'
 
 export type SquareScheme = 'classic' | 'reading' | 'base0'
 
