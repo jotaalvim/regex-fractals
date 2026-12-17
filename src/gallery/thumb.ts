@@ -3,7 +3,7 @@ import { compileDistance, createDistanceQuery } from '../editDistance'
 import { squareAddress, squareCell } from '../shapes/grid'
 import type { ColorMode, PaletteId, ThemeName } from '../types'
 
-const DEPTH = 5
+const DEPTH = 6
 const ALPHABET = '1234'
 
 function write(data: Uint8ClampedArray, index: number, rgb: RGB) {

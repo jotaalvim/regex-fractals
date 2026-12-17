@@ -173,7 +173,7 @@ function ThumbCard({
         title={entry.compiles ? `Load ${entry.title}` : 'This pattern is not valid JavaScript'}
       >
         {entry.compiles ? (
-          <canvas ref={canvasRef} width={32} height={32} aria-hidden="true" />
+          <canvas ref={canvasRef} width={64} height={64} aria-hidden="true" />
         ) : (
           <span className="gallery-missing">Unsupported</span>
         )}
