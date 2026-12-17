@@ -195,22 +195,22 @@ button.texty {
 .shape-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
 }
 
 .shape {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 1px;
   border-radius: 12px;
-  padding: 12px 14px;
-  min-height: 64px;
+  padding: 8px 12px;
+  min-height: 48px;
   text-align: left;
 }
 
-.shape-name { font-weight: 600; font-size: 1.05rem; }
-.shape-short { color: var(--faint); font-size: 0.78rem; }
+.shape-name { font-weight: 600; font-size: 0.98rem; line-height: 1.15; }
+.shape-short { color: var(--faint); font-size: 0.72rem; line-height: 1.2; }
 .shape.on .shape-short,
 .shape[aria-pressed='true'] .shape-short { color: inherit; opacity: 0.75; }
 
