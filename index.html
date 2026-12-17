@@ -17,7 +17,8 @@
     />
     <script>
       try {
-        var t = localStorage.getItem('rf-theme')
+        var fromUrl = (new URLSearchParams(location.search).get('t') || '').trim().toLowerCase()
+        var t = fromUrl === 'dark' || fromUrl === 'light' ? fromUrl : localStorage.getItem('rf-theme')
         if (t !== 'dark' && t !== 'light') {
           t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
         }
