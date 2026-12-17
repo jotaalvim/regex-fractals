@@ -410,6 +410,8 @@ button.texty {
 .stage {
   grid-area: stage;
   container-type: size;
+  /* Keeps the readout's z-index in here, so it stays under the gallery and the top bar menus. */
+  isolation: isolate;
   min-height: 0;
   min-width: 0;
   display: grid;
