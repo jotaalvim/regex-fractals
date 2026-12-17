@@ -7,20 +7,26 @@ type Props = {
   palette: PaletteId
   theme: ThemeName
   onLoad: (entry: GalleryEntry) => void
+  onOpenChange?: (open: boolean) => void
 }
 
-export function Gallery({ palette, theme, onLoad }: Props) {
+export function Gallery({ palette, theme, onLoad, onOpenChange }: Props) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const buttonRef = useRef<HTMLButtonElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
 
+  function changeOpen(next: boolean) {
+    setOpen(next)
+    if (next !== open) onOpenChange?.(next)
+  }
+
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
-      setOpen(false)
+      changeOpen(false)
       buttonRef.current?.focus()
     }
     document.addEventListener('keydown', onKey)
@@ -45,7 +51,7 @@ export function Gallery({ palette, theme, onLoad }: Props) {
   function load(entry: GalleryEntry) {
     if (!entry.compiles) return
     onLoad(entry)
-    setOpen(false)
+    changeOpen(false)
     buttonRef.current?.focus()
   }
 
@@ -57,7 +63,7 @@ export function Gallery({ palette, theme, onLoad }: Props) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="gallery-dialog"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => changeOpen(!open)}
       >
         Gallery
       </button>
@@ -66,7 +72,7 @@ export function Gallery({ palette, theme, onLoad }: Props) {
           className="gallery-backdrop"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
-              setOpen(false)
+              changeOpen(false)
               buttonRef.current?.focus()
             }
           }}
@@ -87,7 +93,7 @@ export function Gallery({ palette, theme, onLoad }: Props) {
                   {query ? ` Showing ${entries.length}.` : ''}
                 </p>
               </div>
-              <button type="button" onClick={() => { setOpen(false); buttonRef.current?.focus() }}>
+              <button type="button" onClick={() => { changeOpen(false); buttonRef.current?.focus() }}>
                 Close
               </button>
             </header>

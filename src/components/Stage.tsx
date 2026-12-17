@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { ColorMode, PaletteId, ShapeId, SquareScheme, ThemeName } from '../types'
 import {
   clearStage,
@@ -24,6 +24,7 @@ type Props = {
   locked: string | null
   onLock: (address: string | null) => void
   onHover: (address: string | null) => void
+  hoverSuspended?: boolean
   onStats: (stats: RenderStats) => void
   rendering: boolean
   progress: number
@@ -43,6 +44,7 @@ export function Stage({
   locked,
   onLock,
   onHover,
+  hoverSuspended = false,
   onStats,
   rendering,
   progress,
@@ -130,8 +132,23 @@ export function Stage({
     return pickAddress(view, point.x, point.y, shape, depth, scheme)
   }
 
+  useLayoutEffect(() => {
+    if (!hoverSuspended || locked) return
+    hoverRef.current = null
+    onHover(null)
+    const overlay = overlayRef.current
+    const view = viewRef.current
+    if (!overlay || size.w < 2 || size.h < 2) return
+    if (!view) {
+      const ctx = overlay.getContext('2d')
+      if (ctx) ctx.clearRect(0, 0, overlay.width, overlay.height)
+      return
+    }
+    paintHighlight(overlay, view, size.w, size.h, { shape, depth, scheme, theme, address: null })
+  }, [depth, hoverSuspended, locked, onHover, scheme, shape, size.h, size.w, theme])
+
   function move(event: React.PointerEvent) {
-    if (locked) return
+    if (locked || hoverSuspended) return
     const next = addressAt(event)
     if (next === hoverRef.current) return
     hoverRef.current = next

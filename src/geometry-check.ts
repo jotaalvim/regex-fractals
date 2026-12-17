@@ -1,6 +1,8 @@
 import { squarePattern } from './presets'
 import { carpetAddress, carpetCell, squareAddress, squareCell } from './shapes/grid'
 import { addressToAxial, axialToAddress, axialToPixel, hexAddressFromIndex, pixelToAxial } from './shapes/hex'
+import { hitHyperbolic, hyperbolicCount, hyperbolicIndexAddress, hyperbolicPolygon } from './shapes/hyperbolic'
+import { hitPenrose, penroseCount, penroseIndexAddress, penrosePolygon } from './shapes/penrose'
 import {
   childPentagon,
   pentagonIndexAddress,
@@ -10,7 +12,9 @@ import {
   rootPentagon,
 } from './shapes/pentagon'
 import { hitPolar, polarIndexAddress, sectorOf } from './shapes/polar'
+import { SHAPES } from './shapes'
 import { hitTriangle, triangleIndexAddress, triangleOf } from './shapes/triangle'
+import type { Point } from './types'
 
 function assert(cond: boolean, msg: string): void {
   if (!cond) throw new Error(msg)
@@ -163,10 +167,173 @@ function checkPolar(): void {
   assert(outerLeft === '3', `outer left got ${outerLeft}`)
 }
 
+function polyArea(points: Point[]): number {
+  let sum = 0
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i]
+    const b = points[(i + 1) % points.length]
+    sum += a.x * b.y - b.x * a.y
+  }
+  return Math.abs(sum) / 2
+}
+
+function edgeKey(a: Point, b: Point): string {
+  const q = (p: Point) => `${Math.round(p.x * 1e6)},${Math.round(p.y * 1e6)}`
+  const ka = q(a)
+  const kb = q(b)
+  return ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`
+}
+
+function onOpenSegment(a: Point, b: Point, p: Point): boolean {
+  const abx = b.x - a.x
+  const aby = b.y - a.y
+  const len2 = abx * abx + aby * aby
+  if (len2 < 1e-16) return false
+  const t = ((p.x - a.x) * abx + (p.y - a.y) * aby) / len2
+  if (t <= 1e-4 || t >= 1 - 1e-4) return false
+  const qx = a.x + abx * t
+  const qy = a.y + aby * t
+  return Math.hypot(qx - p.x, qy - p.y) < 1e-6
+}
+
+function checkPenrose(): void {
+  const phi = (1 + Math.sqrt(5)) / 2
+  const expected = 5 * phi * phi * Math.sin(Math.PI / 5)
+  for (let depth = 1; depth <= SHAPES.penrose.maxDepth; depth++) {
+    const total = penroseCount(depth)
+    let area = 0
+    let junctions = 0
+    let overlaps = 0
+    let badGolden = 0
+    let misses = 0
+    const uses = new Map<string, number>()
+    const cell = 1e-3
+    const buckets = new Map<string, Point[]>()
+    const polys: Point[][] = []
+    for (let i = 0; i < total; i++) {
+      const addr = penroseIndexAddress(i, depth)
+      const poly = penrosePolygon(addr)
+      polys.push(poly)
+      area += polyArea(poly)
+      const lens = [0, 1, 2]
+        .map((k) => Math.hypot(poly[k].x - poly[(k + 1) % 3].x, poly[k].y - poly[(k + 1) % 3].y))
+        .sort((a, b) => a - b)
+      const equalPair = Math.abs(lens[0] - lens[1]) <= 1e-6 * lens[2] || Math.abs(lens[1] - lens[2]) <= 1e-6 * lens[2]
+      if (!equalPair || Math.abs(lens[2] / lens[0] - phi) > 1e-5) badGolden++
+      for (let k = 0; k < 3; k++) {
+        const key = edgeKey(poly[k], poly[(k + 1) % 3])
+        uses.set(key, (uses.get(key) ?? 0) + 1)
+        const bucketKey = `${Math.round(poly[k].x / cell)},${Math.round(poly[k].y / cell)}`
+        const bucket = buckets.get(bucketKey)
+        if (bucket) bucket.push(poly[k])
+        else buckets.set(bucketKey, [poly[k]])
+      }
+      const cx = (poly[0].x + poly[1].x + poly[2].x) / 3
+      const cy = (poly[0].y + poly[1].y + poly[2].y) / 3
+      const probes: Array<[number, number]> = [[cx, cy]]
+      for (const vertex of poly) probes.push([vertex.x + (cx - vertex.x) * 0.08, vertex.y + (cy - vertex.y) * 0.08])
+      for (let k = 0; k < 3; k++) {
+        const a = poly[k]
+        const b = poly[(k + 1) % 3]
+        const mx = (a.x + b.x) / 2
+        const my = (a.y + b.y) / 2
+        probes.push([mx + (cx - mx) * 0.08, my + (cy - my) * 0.08])
+      }
+      for (const [x, y] of probes) {
+        if (hitPenrose(x, y, depth) !== addr) misses++
+      }
+    }
+    for (const count of uses.values()) if (count > 2) overlaps++
+    for (const poly of polys) {
+      for (let k = 0; k < 3; k++) {
+        const a = poly[k]
+        const b = poly[(k + 1) % 3]
+        const minX = Math.min(a.x, b.x)
+        const maxX = Math.max(a.x, b.x)
+        const minY = Math.min(a.y, b.y)
+        const maxY = Math.max(a.y, b.y)
+        const i0 = Math.floor(minX / cell) - 1
+        const i1 = Math.floor(maxX / cell) + 1
+        const j0 = Math.floor(minY / cell) - 1
+        const j1 = Math.floor(maxY / cell) + 1
+        for (let ix = i0; ix <= i1; ix++) {
+          for (let iy = j0; iy <= j1; iy++) {
+            const bucket = buckets.get(`${ix},${iy}`)
+            if (!bucket) continue
+            for (const vertex of bucket) {
+              if (onOpenSegment(a, b, vertex)) junctions++
+            }
+          }
+        }
+      }
+    }
+    assert(junctions === 0, `penrose depth ${depth} has ${junctions} T-junctions`)
+    assert(overlaps === 0, `penrose depth ${depth} has ${overlaps} overlapped edges`)
+    assert(badGolden === 0, `penrose depth ${depth} has ${badGolden} non-golden triangles`)
+    assert(Math.abs(area - expected) < 1e-6, `penrose depth ${depth} area ${area} expected ${expected}`)
+    assert(misses === 0, `penrose depth ${depth} has ${misses} locate misses`)
+  }
+}
+
+function checkHyperbolic(): void {
+  const expectedAdded = [1, 4, 12, 28, 64, 148, 340, 780, 1792, 4116, 9452]
+  assert(SHAPES.hyperbolic.maxDepth === expectedAdded.length, 'hyperbolic max depth covers the checked ball')
+  let previous = 0
+  let previousRadius = 0
+  for (let depth = 1; depth <= SHAPES.hyperbolic.maxDepth; depth++) {
+    const total = hyperbolicCount(depth)
+    const added = total - previous
+    assert(added === expectedAdded[depth - 1], `hyperbolic depth ${depth} added ${added}, expected ${expectedAdded[depth - 1]}`)
+    let radius = 0
+    let misses = 0
+    for (let i = 0; i < total; i++) {
+      const addr = hyperbolicIndexAddress(i, depth)
+      const poly = hyperbolicPolygon(addr)
+      let cx = 0
+      let cy = 0
+      for (const p of poly) {
+        cx += p.x
+        cy += p.y
+        radius = Math.max(radius, Math.hypot(p.x, p.y))
+      }
+      cx /= poly.length
+      cy /= poly.length
+      const probes: Array<[number, number]> = [[cx, cy]]
+      for (let k = 0; k < poly.length; k += 8) {
+        const vertex = poly[k]
+        probes.push([vertex.x + (cx - vertex.x) * 0.08, vertex.y + (cy - vertex.y) * 0.08])
+      }
+      for (let k = 4; k < poly.length; k += 8) {
+        const mid = poly[k]
+        probes.push([mid.x + (cx - mid.x) * 0.08, mid.y + (cy - mid.y) * 0.08])
+      }
+      for (const [x, y] of probes) {
+        if (hitHyperbolic(x, y, depth) !== addr) misses++
+      }
+    }
+    assert(radius < 1, `hyperbolic depth ${depth} leaves the disc at ${radius}`)
+    if (depth > 1) assert(radius > previousRadius, `hyperbolic depth ${depth} does not extend the outer ring`)
+    assert(misses === 0, `hyperbolic depth ${depth} has ${misses} locate misses`)
+    previous = total
+    previousRadius = radius
+  }
+  for (const addr of ['00', '01', '000']) {
+    const poly = hyperbolicPolygon(addr)
+    const cx = poly.reduce((sum, p) => sum + p.x, 0) / poly.length
+    const cy = poly.reduce((sum, p) => sum + p.y, 0) / poly.length
+    const vertex = poly[0]
+    const x = vertex.x + (cx - vertex.x) * 0.05
+    const y = vertex.y + (cy - vertex.y) * 0.05
+    assert(hitHyperbolic(x, y, SHAPES.hyperbolic.maxDepth) === addr, `hyperbolic corner of ${addr} missed`)
+  }
+}
+
 checkHex()
 checkSquare()
 checkCarpet()
 checkTriangle()
 checkPentagon()
 checkPolar()
+checkPenrose()
+checkHyperbolic()
 console.log('geometry ok')

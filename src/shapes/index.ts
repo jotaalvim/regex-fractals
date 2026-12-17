@@ -41,7 +41,7 @@ export const SHAPES: Record<ShapeId, ShapeInfo> = {
     short: 'Quadtree',
     caption: 'Each square splits into four quadrants. The numbering scheme chooses which digit sits where.',
     alphabet: '1–4',
-    minDepth: 6,
+    minDepth: 4,
     maxDepth: 9,
     defaultDepth: 8,
     countLabel: (d) => `2^${d} × 2^${d}`,

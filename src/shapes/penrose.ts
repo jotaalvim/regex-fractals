@@ -32,65 +32,31 @@ export function penroseCount(depth: number): number {
   return 10 * leaves('A', Math.max(0, depth - 1))
 }
 
-function dist(ax: number, ay: number, bx: number, by: number): number {
-  return Math.hypot(ax - bx, ay - by)
+function tri(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, kind: Kind): Robinson {
+  return { ax, ay, bx, by, cx, cy, kind }
 }
 
-function pack(p: Point, q: Point, r: Point, winding: number): Robinson {
-  const sides = [
-    { apex: p, b: q, c: r, len: dist(q.x, q.y, r.x, r.y) },
-    { apex: q, b: r, c: p, len: dist(r.x, r.y, p.x, p.y) },
-    { apex: r, b: p, c: q, len: dist(p.x, p.y, q.x, q.y) },
-  ]
-  sides.sort((a, b) => a.len - b.len)
-  const closerShort = Math.abs(sides[0].len - sides[1].len) <= Math.abs(sides[1].len - sides[2].len)
-  const base = closerShort ? sides[2] : sides[0]
-  const equal = closerShort ? (sides[0].len + sides[1].len) / 2 : (sides[1].len + sides[2].len) / 2
-  const apex = base.apex
-  let b = base.b
-  let c = base.c
-  const cross = (b.x - apex.x) * (c.y - apex.y) - (b.y - apex.y) * (c.x - apex.x)
-  if (cross * winding < 0) {
-    const swap = b
-    b = c
-    c = swap
-  }
-  return {
-    ax: apex.x,
-    ay: apex.y,
-    bx: b.x,
-    by: b.y,
-    cx: c.x,
-    cy: c.y,
-    kind: base.len < equal ? 'A' : 'O',
-  }
-}
-
-function windingOf(t: Robinson): number {
-  const cross = (t.bx - t.ax) * (t.cy - t.ay) - (t.by - t.ay) * (t.cx - t.ax)
-  return cross >= 0 ? 1 : -1
-}
-
-function lerp(ax: number, ay: number, bx: number, by: number, t: number): Point {
-  return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t }
-}
-
+/**
+ * Robinson deflation. A is the apex (36° on an acute triangle, 108° on an obtuse one).
+ * B and C keep matching-rule order: an acute triangle cuts both long edges at 1/φ from A,
+ * and an obtuse triangle cuts its base at 1/φ from B toward C.
+ * Swapping B and C to force a winding would move that cut and leave T-junctions on shared edges.
+ */
 function split(t: Robinson): Robinson[] {
-  const wind = windingOf(t)
   if (t.kind === 'A') {
-    const p = lerp(t.ax, t.ay, t.bx, t.by, 1 / PHI)
-    const q = lerp(t.ax, t.ay, t.cx, t.cy, 1 / PHI)
+    const px = t.ax + (t.bx - t.ax) / PHI
+    const py = t.ay + (t.by - t.ay) / PHI
+    const qx = t.ax + (t.cx - t.ax) / PHI
+    const qy = t.ay + (t.cy - t.ay) / PHI
     return [
-      pack({ x: t.ax, y: t.ay }, p, q, wind),
-      pack({ x: t.cx, y: t.cy }, p, { x: t.bx, y: t.by }, wind),
-      pack(q, { x: t.cx, y: t.cy }, p, wind),
+      tri(t.ax, t.ay, qx, qy, px, py, 'A'),
+      tri(t.cx, t.cy, px, py, t.bx, t.by, 'A'),
+      tri(qx, qy, t.cx, t.cy, px, py, 'O'),
     ]
   }
-  const p = lerp(t.bx, t.by, t.cx, t.cy, 1 / PHI)
-  return [
-    pack({ x: t.bx, y: t.by }, { x: t.ax, y: t.ay }, p, wind),
-    pack(p, { x: t.ax, y: t.ay }, { x: t.cx, y: t.cy }, wind),
-  ]
+  const px = t.bx + (t.cx - t.bx) / PHI
+  const py = t.by + (t.cy - t.by) / PHI
+  return [tri(t.bx, t.by, px, py, t.ax, t.ay, 'A'), tri(px, py, t.cx, t.cy, t.ax, t.ay, 'O')]
 }
 
 function sun(): Robinson[] {
@@ -98,10 +64,12 @@ function sun(): Robinson[] {
   for (let k = 0; k < 10; k++) {
     const a0 = (k * Math.PI) / 5
     const a1 = ((k + 1) * Math.PI) / 5
-    const b = { x: PHI * Math.cos(a0), y: PHI * Math.sin(a0) }
-    const c = { x: PHI * Math.cos(a1), y: PHI * Math.sin(a1) }
-    const apex = { x: 0, y: 0 }
-    tris.push(k % 2 === 0 ? pack(apex, b, c, 1) : pack(apex, c, b, -1))
+    const v0x = PHI * Math.cos(a0)
+    const v0y = PHI * Math.sin(a0)
+    const v1x = PHI * Math.cos(a1)
+    const v1y = PHI * Math.sin(a1)
+    // Alternate handedness so each radius shared by two slices is cut from the center.
+    tris.push(k % 2 === 0 ? tri(0, 0, v0x, v0y, v1x, v1y, 'A') : tri(0, 0, v1x, v1y, v0x, v0y, 'A'))
   }
   return tris
 }
