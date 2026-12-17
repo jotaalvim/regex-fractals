@@ -4,6 +4,16 @@ import { PALETTE_ORDER, paletteName, paletteTheme } from '../color'
 import { compileDistance, distanceOfAddress } from '../editDistance'
 import { compileRegex, inspectAddress, type Inspection } from '../regex'
 import { PRESETS, resolvePattern, squarePattern, type Preset } from '../presets'
+import {
+  DEFAULT_PALETTE,
+  LANDING_PATTERN,
+  copyText,
+  fractalHref,
+  parseFractalSearch,
+  presetIdForPattern,
+  syncFractalUrl,
+  type FractalQuery,
+} from '../share'
 import { SHAPE_ORDER, SHAPES, cellCount, shapeAlphabet } from '../shapes'
 import { SQUARE_SCHEMES } from '../shapes/grid'
 import type { ColorMode, PaletteId, ShapeId, SquareScheme, ThemeName } from '../types'
@@ -41,9 +51,13 @@ const MODES: { id: ColorMode; label: string; hint: string }[] = [
   },
 ]
 
-const DEFAULT_PALETTE: PaletteId = 'viridis'
-
 type Memory = { pattern: string; depth: number; presetId: string | null }
+
+function bootFractal(): FractalQuery {
+  const theme = readTheme()
+  if (typeof window === 'undefined') return parseFractalSearch('', theme)
+  return parseFractalSearch(window.location.search, theme)
+}
 
 function readTheme(): ThemeName {
   try {
@@ -65,6 +79,10 @@ function emptyStats(shape: ShapeId, depth: number): RenderStats {
 }
 
 export function App() {
+  const bootRef = useRef<FractalQuery | null>(null)
+  if (bootRef.current === null) bootRef.current = bootFractal()
+  const boot = bootRef.current
+
   const memory = useRef<Record<ShapeId, Memory> | null>(null)
   if (memory.current === null) {
     const init = {} as Record<ShapeId, Memory>
@@ -76,25 +94,31 @@ export function App() {
         presetId: preset.id,
       }
     }
-    init.square = { pattern: '(.*)2(.*)', depth: SHAPES.square.defaultDepth, presetId: null }
+    init.square = { pattern: LANDING_PATTERN, depth: SHAPES.square.defaultDepth, presetId: null }
+    init[boot.shape] = {
+      pattern: boot.pattern,
+      depth: boot.depth,
+      presetId: presetIdForPattern(boot.shape, boot.scheme, boot.pattern),
+    }
     memory.current = init
   }
 
-  const initial = memory.current.square
-  const [shape, setShape] = useState<ShapeId>('square')
-  const [depth, setDepth] = useState(initial.depth)
-  const [scheme, setScheme] = useState<SquareScheme>('reading')
-  const [pattern, setPattern] = useState(initial.pattern)
-  const [presetId, setPresetId] = useState<string | null>(initial.presetId)
-  const [mode, setMode] = useState<ColorMode>('capture')
-  const [palette, setPalette] = useState<PaletteId>(DEFAULT_PALETTE)
-  const [invert, setInvert] = useState(false)
-  const [theme, setTheme] = useState<ThemeName>(readTheme)
+  const [shape, setShape] = useState<ShapeId>(boot.shape)
+  const [depth, setDepth] = useState(boot.depth)
+  const [scheme, setScheme] = useState<SquareScheme>(boot.scheme)
+  const [pattern, setPattern] = useState(boot.pattern)
+  const [presetId, setPresetId] = useState<string | null>(presetIdForPattern(boot.shape, boot.scheme, boot.pattern))
+  const [mode, setMode] = useState<ColorMode>(boot.mode)
+  const [palette, setPalette] = useState<PaletteId>(boot.palette)
+  const [invert, setInvert] = useState(boot.invert)
+  const [theme, setTheme] = useState<ThemeName>(boot.theme)
   const [hover, setHover] = useState<string | null>(null)
   const [locked, setLocked] = useState<string | null>(null)
   const [galleryOpen, setGalleryOpen] = useState(false)
-  const [stats, setStats] = useState<RenderStats>(() => emptyStats('square', initial.depth))
+  const [stats, setStats] = useState<RenderStats>(() => emptyStats(boot.shape, boot.depth))
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const copyTimer = useRef(0)
 
   const info = SHAPES[shape]
   const compiled = useMemo(() => compileRegex(pattern), [pattern])
@@ -120,6 +144,12 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+
+  useEffect(() => {
+    syncFractalUrl({ shape, pattern, depth, mode, palette, scheme, invert, theme })
+  }, [shape, pattern, depth, mode, palette, scheme, invert, theme])
+
+  useEffect(() => () => window.clearTimeout(copyTimer.current), [])
 
   useEffect(() => {
     memory.current![shape] = { pattern, depth, presetId }
@@ -189,6 +219,16 @@ export function App() {
     setHover(null)
   }
 
+  async function copyLink() {
+    const state = { shape, pattern, depth, mode, palette, scheme, invert, theme }
+    syncFractalUrl(state)
+    const href = fractalHref(state, window.location.origin, window.location.pathname)
+    const ok = await copyText(href)
+    setCopyState(ok ? 'copied' : 'failed')
+    window.clearTimeout(copyTimer.current)
+    copyTimer.current = window.setTimeout(() => setCopyState('idle'), 1800)
+  }
+
   function exportPng() {
     const canvas = canvasRef.current
     if (!canvas || !stats.done) return
@@ -246,6 +286,21 @@ export function App() {
             scheme={scheme}
             onScheme={onScheme}
           />
+          <button
+            type="button"
+            className={copyState === 'copied' ? 'on' : ''}
+            onClick={() => void copyLink()}
+            aria-live="polite"
+            title={
+              copyState === 'copied'
+                ? 'Link copied'
+                : copyState === 'failed'
+                  ? 'Could not copy. The address bar has the link.'
+                  : 'Copy a link to this fractal'
+            }
+          >
+            {copyState === 'copied' ? 'Copied!' : copyState === 'failed' ? 'Copy failed' : 'Copy link'}
+          </button>
           <button type="button" className="primary" onClick={exportPng} disabled={!stats.done} title="Download the fractal as a PNG">
             Export PNG
           </button>
