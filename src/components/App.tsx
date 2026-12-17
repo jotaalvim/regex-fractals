@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { PALETTE_ORDER, paletteName, paletteTheme } from '../color'
 import { compileDistance, distanceOfAddress } from '../editDistance'
 import { compileRegex, inspectAddress, type Inspection } from '../regex'
@@ -16,27 +17,27 @@ const MODES: { id: ColorMode; label: string; hint: string }[] = [
   {
     id: 'capture',
     label: 'Capture groups',
-    hint: 'Color by the first capture group. With no groups, every match shares one ink.',
+    hint: 'The first capture group picks the color. With no groups, every match uses one ink.',
   },
   {
     id: 'length',
     label: 'Match length',
-    hint: 'Color by how much of the address the match consumes.',
+    hint: 'Color follows how much of the address the match consumes.',
   },
   {
     id: 'index',
     label: 'Match index',
-    hint: 'Color by where in the address the match begins.',
+    hint: 'Color follows where in the address the match begins.',
   },
   {
     id: 'binary',
     label: 'Binary',
-    hint: 'One ink for every match.',
+    hint: 'Every match uses the same ink.',
   },
   {
     id: 'distance',
     label: 'Edit distance',
-    hint: 'How many digits must change for the address to match. Bright means it already matches. Invert swaps the ends of the ramp.',
+    hint: 'Digits you would change for the address to match. 0 sits at the bright end of the palette, and larger counts run the other way. Invert swaps those ends.',
   },
 ]
 
@@ -75,11 +76,12 @@ export function App() {
         presetId: preset.id,
       }
     }
+    init.square = { pattern: '(.*)2(.*)', depth: SHAPES.square.defaultDepth, presetId: null }
     memory.current = init
   }
 
-  const initial = memory.current.hex
-  const [shape, setShape] = useState<ShapeId>('hex')
+  const initial = memory.current.square
+  const [shape, setShape] = useState<ShapeId>('square')
   const [depth, setDepth] = useState(initial.depth)
   const [scheme, setScheme] = useState<SquareScheme>('reading')
   const [pattern, setPattern] = useState(initial.pattern)
@@ -90,7 +92,7 @@ export function App() {
   const [theme, setTheme] = useState<ThemeName>(readTheme)
   const [hover, setHover] = useState<string | null>(null)
   const [locked, setLocked] = useState<string | null>(null)
-  const [stats, setStats] = useState<RenderStats>(() => emptyStats('hex', initial.depth))
+  const [stats, setStats] = useState<RenderStats>(() => emptyStats('square', initial.depth))
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const info = SHAPES[shape]
@@ -251,7 +253,6 @@ export function App() {
               Reset
             </button>
           </div>
-          <p className="help">JavaScript syntax, tested against each cell’s address. Add ^ and $ to cover the whole address.</p>
           <input
             id="regex-pattern"
             value={pattern}
@@ -293,7 +294,7 @@ export function App() {
 
         <section>
           <h2>Shape</h2>
-          <p className="help">Choose how the plane is subdivided. The diagram shows which digit is which.</p>
+          <p className="help">Choose how the plane is subdivided.</p>
           <div className="shape-grid" role="group" aria-label="Geometric subdivision">
             {SHAPE_ORDER.map((id) => {
               const item = SHAPES[id]
@@ -322,7 +323,6 @@ export function App() {
 
         <section>
           <h2>Depth</h2>
-          <p className="help">Each step splits every cell again. Higher depth means more cells and a finer picture.</p>
           <div className="depth-row">
             <button
               type="button"
@@ -359,22 +359,9 @@ export function App() {
 
         <section>
           <h2>Color</h2>
-          <p className="help">
-            How a match turns into a color. Edit distance is the number of digits you would change for the address to match: 0 sits at the bright end of the palette, and larger counts run the other way. Palette, invert, and theme are in Settings.
-          </p>
           <div className="modes" role="radiogroup" aria-label="Color mode">
             {MODES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={mode === item.id}
-                className={mode === item.id ? 'on' : ''}
-                title={item.hint}
-                onClick={() => setMode(item.id)}
-              >
-                {item.label}
-              </button>
+              <ModeButton key={item.id} item={item} on={mode === item.id} onPick={() => setMode(item.id)} />
             ))}
           </div>
           {mode === 'distance' && distanceInfo && !distanceInfo.ok && (
@@ -728,6 +715,124 @@ function SettingsMenu({
         </div>
       )}
     </div>
+  )
+}
+
+const MODE_TIP = 'rf-mode-tip'
+
+function ModeButton({
+  item,
+  on,
+  onPick,
+}: {
+  item: (typeof MODES)[number]
+  on: boolean
+  onPick: () => void
+}) {
+  const badgeRef = useRef<HTMLSpanElement>(null)
+  const tipRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const hideTimer = useRef(0)
+
+  function show() {
+    window.clearTimeout(hideTimer.current)
+    window.dispatchEvent(new CustomEvent(MODE_TIP, { detail: item.id }))
+    setOpen(true)
+  }
+
+  useEffect(() => {
+    const onOther = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== item.id) setOpen(false)
+    }
+    window.addEventListener(MODE_TIP, onOther)
+    return () => window.removeEventListener(MODE_TIP, onOther)
+  }, [item.id])
+
+  function hide() {
+    window.clearTimeout(hideTimer.current)
+    hideTimer.current = window.setTimeout(() => setOpen(false), 140)
+  }
+
+  useEffect(() => () => window.clearTimeout(hideTimer.current), [])
+
+  useLayoutEffect(() => {
+    if (!open) return
+    const badge = badgeRef.current
+    const tip = tipRef.current
+    if (!badge || !tip) return
+    const place = () => {
+      const anchor = badge.getBoundingClientRect()
+      const button = badge.closest('button')?.getBoundingClientRect() ?? anchor
+      const margin = 8
+      const width = tip.offsetWidth
+      const height = tip.offsetHeight
+      const fits = (left: number, top: number) =>
+        left >= margin && top >= margin && left + width <= window.innerWidth - margin && top + height <= window.innerHeight - margin
+      const coversButton = (left: number, top: number) => {
+        const overlapW = Math.max(0, Math.min(left + width, button.right) - Math.max(left, button.left))
+        const overlapH = Math.max(0, Math.min(top + height, button.bottom) - Math.max(top, button.top))
+        return overlapW * overlapH > 24
+      }
+      const ok = (left: number, top: number) => fits(left, top) && !coversButton(left, top)
+      const sideRight = badge.closest('.side')?.getBoundingClientRect().right ?? anchor.right
+
+      let left = Math.max(anchor.right + 8, sideRight + 8)
+      let top = anchor.top + (anchor.height - height) / 2
+      if (!ok(left, top)) {
+        left = anchor.left - width - 8
+        top = anchor.top + (anchor.height - height) / 2
+      }
+      if (!ok(left, top)) {
+        left = Math.min(Math.max(margin, button.right - width), window.innerWidth - width - margin)
+        top = button.bottom + 6
+      }
+      if (!ok(left, top)) {
+        top = button.top - height - 6
+      }
+      left = Math.max(margin, Math.min(left, window.innerWidth - width - margin))
+      top = Math.max(margin, Math.min(top, window.innerHeight - height - margin))
+      tip.style.left = `${left}px`
+      tip.style.top = `${top}px`
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open])
+
+  return (
+    <button type="button" role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={onPick}>
+      <span className="mode-label">{item.label}</span>
+      <span
+        ref={badgeRef}
+        className="mode-info"
+        tabIndex={0}
+        role="note"
+        aria-label={item.hint}
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={show}
+        onBlur={hide}
+      >
+        !
+      </span>
+      {open &&
+        createPortal(
+          <div
+            ref={tipRef}
+            className="mode-tip"
+            role="tooltip"
+            onMouseEnter={show}
+            onMouseLeave={hide}
+          >
+            {item.hint}
+          </div>,
+          document.body,
+        )}
+    </button>
   )
 }
 

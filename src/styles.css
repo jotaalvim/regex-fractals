@@ -284,11 +284,67 @@ button.texty {
   text-align: left;
   min-height: 44px;
 }
+.modes button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-right: 30px;
+}
+.mode-label { min-width: 0; }
+.mode-info {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.modes button.on .mode-info,
+.modes button[aria-checked='true'] .mode-info {
+  background: var(--accent-ink);
+  color: var(--accent);
+  border-color: transparent;
+}
+.mode-info:hover,
+.mode-info:focus-visible {
+  border-color: var(--text);
+}
+.modes button.on .mode-info:hover,
+.modes button.on .mode-info:focus-visible,
+.modes button[aria-checked='true'] .mode-info:hover,
+.modes button[aria-checked='true'] .mode-info:focus-visible {
+  border-color: transparent;
+}
+.mode-tip {
+  position: fixed;
+  z-index: 80;
+  width: min(240px, calc(100vw - 16px));
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  text-align: left;
+}
 .seg button { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .seg small { font-family: var(--mono); font-size: 0.75rem; opacity: 0.8; }
 
 .regex-block input {
   width: 100%;
+  margin-top: 12px;
   background: var(--bg-elev);
   border: 1px solid var(--line);
   border-radius: 12px;
