@@ -2,6 +2,17 @@
 
 Each cell in a recursively subdivided shape gets a string address: the digits of the path from the root down to that cell. A JavaScript regular expression is evaluated against every address. Cells that match light up, and the way they matched chooses their color.
 
+![Squares, Sierpinski ^[123]*$, depth 8, Viridis, Capture groups](docs/screenshots/hero-squares.png)
+
+Squares · Sierpinski `^[123]*$` · depth 8 · Viridis · Capture groups
+
+## Showcase
+
+| | |
+| --- | --- |
+| ![Hexagons, Twins (.)\1, depth 5, Viridis, Capture groups](docs/screenshots/hex-twins.png)<br>Hexagons · Twins `(.)\1` · depth 5 · Capture groups | ![Triangles, Sierpinski ^[123]*$, depth 7, Viridis, Edit distance](docs/screenshots/triangle-distance.png)<br>Triangles · Sierpinski `^[123]*$` · depth 7 · Edit distance |
+| ![Polar disc, Twins (.)\1, depth 7, Viridis, Capture groups](docs/screenshots/polar-twins.png)<br>Polar disc · Twins `(.)\1` · depth 7 · Capture groups | ![Gallery of published square patterns](docs/screenshots/gallery.png)<br>Gallery · published squares, reading order |
+
 ## Run it
 
 ```bash
