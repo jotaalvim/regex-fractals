@@ -92,6 +92,7 @@ export function App() {
   const [theme, setTheme] = useState<ThemeName>(readTheme)
   const [hover, setHover] = useState<string | null>(null)
   const [locked, setLocked] = useState<string | null>(null)
+  const [galleryOpen, setGalleryOpen] = useState(false)
   const [stats, setStats] = useState<RenderStats>(() => emptyStats('square', initial.depth))
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -99,7 +100,7 @@ export function App() {
   const compiled = useMemo(() => compileRegex(pattern), [pattern])
   const re = compiled.ok ? compiled.re : null
   const colors = paletteTheme(palette, theme)
-  const shown = locked ?? hover
+  const shown = galleryOpen ? locked : (locked ?? hover)
 
   const inspection = useMemo<Inspection | null>(() => {
     if (!shown || !compiled.ok) return null
@@ -224,7 +225,15 @@ export function App() {
           </div>
         </div>
         <div className="top-actions">
-          <Gallery palette={palette} theme={theme} onLoad={loadGallery} />
+          <Gallery
+            palette={palette}
+            theme={theme}
+            onLoad={loadGallery}
+            onOpenChange={(open) => {
+              setGalleryOpen(open)
+              if (open) setHover(null)
+            }}
+          />
           <AboutMenu />
           <SettingsMenu
             palette={palette}
@@ -392,6 +401,7 @@ export function App() {
             locked={locked}
             onLock={setLocked}
             onHover={setHover}
+            hoverSuspended={galleryOpen}
             onStats={setStats}
             rendering={!stats.done && compiled.ok}
             progress={progress}

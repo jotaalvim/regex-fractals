@@ -13,6 +13,7 @@ type Tile = {
   address: string
   parentSide: number
   poly: Point[] | null
+  guard: { cx: number; cy: number; reach: number } | null
 }
 
 const P = 4
@@ -28,10 +29,6 @@ function vertexRadius(): number {
   const clamped = Math.min(0.999999, Math.max(-0.999999, tanhCirc))
   const circ = 0.5 * Math.log((1 + clamped) / (1 - clamped))
   return Math.tanh(circ / 2)
-}
-
-function near(a: V, b: V): boolean {
-  return Math.hypot(a.x - b.x, a.y - b.y) < 1e-7
 }
 
 function reflectLine(z: V, ang: number): V {
@@ -64,27 +61,26 @@ function reflectTile(verts: V[], side: number): { verts: V[]; parentSide: number
   const b = verts[(side + 1) % verts.length]
   const reflected = verts.map((v) => reflectPoint(v, a, b)).reverse()
   let parentSide = 0
+  let best = Infinity
   for (let i = 0; i < reflected.length; i++) {
     const p = reflected[i]
     const q = reflected[(i + 1) % reflected.length]
-    if ((near(p, a) && near(q, b)) || (near(p, b) && near(q, a))) {
+    const forward = Math.hypot(p.x - a.x, p.y - a.y) + Math.hypot(q.x - b.x, q.y - b.y)
+    const reverse = Math.hypot(p.x - b.x, p.y - b.y) + Math.hypot(q.x - a.x, q.y - a.y)
+    const err = Math.min(forward, reverse)
+    if (err < best) {
+      best = err
       parentSide = i
-      break
     }
   }
   return { verts: reflected, parentSide }
 }
 
-function centerKey(verts: V[]): string {
-  let x = 0
-  let y = 0
-  for (const v of verts) {
-    x += v.x
-    y += v.y
-  }
-  x /= verts.length
-  y /= verts.length
-  return `${x.toFixed(6)},${y.toFixed(6)}`
+/** Identity of a tile. 1e-6 is coarser than reflection drift and finer than the smallest tile at max depth. */
+function vertexKey(verts: V[]): string {
+  const parts = verts.map((v) => `${Math.round(v.x * 1e6)},${Math.round(v.y * 1e6)}`)
+  parts.sort()
+  return parts.join(';')
 }
 
 function rootVerts(): V[] {
@@ -103,8 +99,8 @@ let byAddress = new Map<string, Tile>()
 
 function ensure(depth: number) {
   if (builtDepth >= depth && built.length) return
-  const tiles: Tile[] = [{ verts: rootVerts(), address: '0', parentSide: -1, poly: null }]
-  const seen = new Set<string>([centerKey(tiles[0].verts)])
+  const tiles: Tile[] = [{ verts: rootVerts(), address: '0', parentSide: -1, poly: null, guard: null }]
+  const seen = new Set<string>([vertexKey(tiles[0].verts)])
   let cursor = 0
   while (cursor < tiles.length) {
     const tile = tiles[cursor++]
@@ -112,13 +108,17 @@ function ensure(depth: number) {
     for (let side = 0; side < P; side++) {
       if (side === tile.parentSide) continue
       const next = reflectTile(tile.verts, side)
-      const key = centerKey(next.verts)
+      if (next.verts.some((v) => !Number.isFinite(v.x) || !Number.isFinite(v.y) || v.x * v.x + v.y * v.y >= 1)) continue
+      const key = vertexKey(next.verts)
       if (seen.has(key)) continue
-      const mid = next.verts.reduce((acc, v) => ({ x: acc.x + v.x, y: acc.y + v.y }), { x: 0, y: 0 })
-      const rr = Math.hypot(mid.x / P, mid.y / P)
-      if (rr > 0.9995) continue
       seen.add(key)
-      tiles.push({ verts: next.verts, address: tile.address + String(side), parentSide: next.parentSide, poly: null })
+      tiles.push({
+        verts: next.verts,
+        address: tile.address + String(side),
+        parentSide: next.parentSide,
+        poly: null,
+        guard: null,
+      })
     }
   }
   built = tiles
@@ -210,24 +210,39 @@ function pointInPoly(x: number, y: number, poly: Point[]): boolean {
   return inside
 }
 
+function guardOf(tile: Tile): { cx: number; cy: number; reach: number } {
+  if (tile.guard) return tile.guard
+  let cx = 0
+  let cy = 0
+  for (const v of tile.verts) {
+    cx += v.x
+    cy += v.y
+  }
+  cx /= tile.verts.length
+  cy /= tile.verts.length
+  let reach = 0
+  const touch = (x: number, y: number) => {
+    reach = Math.max(reach, Math.hypot(x - cx, y - cy))
+  }
+  for (const v of tile.verts) touch(v.x, v.y)
+  for (let i = 0; i < tile.verts.length; i++) {
+    const edge = sampleEdge(tile.verts[i], tile.verts[(i + 1) % tile.verts.length])
+    for (const p of edge) touch(p.x, p.y)
+  }
+  tile.guard = { cx, cy, reach: reach + 1e-4 }
+  return tile.guard
+}
+
 export function hitHyperbolic(x: number, y: number, depth: number): string | null {
   if (x * x + y * y >= 1) return null
   const tiles = tilesThrough(depth)
   let best: Tile | null = null
   let bestR = Infinity
   for (const tile of tiles) {
-    let cx = 0
-    let cy = 0
-    for (const v of tile.verts) {
-      cx += v.x
-      cy += v.y
-    }
-    cx /= tile.verts.length
-    cy /= tile.verts.length
-    const reach = Math.hypot(tile.verts[0].x - cx, tile.verts[0].y - cy) + 0.02
-    if (Math.hypot(x - cx, y - cy) > reach) continue
+    const guard = guardOf(tile)
+    if (Math.hypot(x - guard.cx, y - guard.cy) > guard.reach) continue
     if (!pointInPoly(x, y, polygonOf(tile))) continue
-    const r = Math.hypot(x - cx, y - cy)
+    const r = Math.hypot(x - guard.cx, y - guard.cy)
     if (r < bestR) {
       bestR = r
       best = tile
