@@ -14,6 +14,16 @@ import {
   shapeBounds,
 } from '../shapes'
 import { compileDistance, createDistanceQuery, type DistanceQuery } from '../editDistance'
+import {
+  childDigits,
+  compileBinaryForShape,
+  digitIndex,
+  leafCount,
+  parentPaintSafe,
+  type BinaryQuery,
+} from '../binaryMatch'
+import { SQUARE_SCHEMES } from '../shapes/grid'
+import { hyperbolicIndexAddress } from '../shapes/hyperbolic'
 import { fitBounds, fitGrid, fromCanvas, screenBox, toCanvas, type View } from './view'
 
 export type RenderStats = {
@@ -366,10 +376,381 @@ export function startRender(opts: {
     drawing = { ...params, mode: 'binary' }
   }
 
+  if (drawing.mode === 'binary') {
+    const handled = renderBinary(canvas, cssWidth, cssHeight, drawing, signal, onStats, onView, ramp)
+    if (handled) return
+  }
+
   if (nGrid !== null) {
     renderGrid(canvas, cssWidth, cssHeight, drawing, signal, onStats, onView, ramp, digitCap, nGrid)
   } else {
     renderVector(canvas, cssWidth, cssHeight, drawing, signal, onStats, onView, ramp, digitCap)
+  }
+}
+
+const BINARY_ACCENT = 200
+
+function binaryLit(matched: boolean, invert: boolean): boolean {
+  return invert ? !matched : matched
+}
+
+function fillGridBlock(
+  data: Uint8ClampedArray,
+  n: number,
+  col: number,
+  row: number,
+  size: number,
+  rgb: RGB,
+) {
+  for (let y = row; y < row + size; y++) {
+    const base = y * n
+    for (let x = col; x < col + size; x++) writeRGB(data, base + x, rgb)
+  }
+}
+
+function renderBinary(
+  canvas: HTMLCanvasElement,
+  cssW: number,
+  cssH: number,
+  params: RenderParams,
+  signal: Cancel,
+  onStats: (stats: RenderStats) => void,
+  onView: (view: View) => void,
+  ramp: ReturnType<typeof buildRamp>,
+): boolean {
+  const compiled = compileBinaryForShape(params.re.source, params.re.flags, params.shape, params.scheme, params.depth)
+  if (!compiled.ok) return false
+  const nGrid = gridSize(params.shape, params.depth)
+  if (nGrid !== null) {
+    renderBinaryGrid(canvas, cssW, cssH, params, signal, onStats, onView, ramp, nGrid, compiled.query)
+  } else {
+    renderBinaryVector(canvas, cssW, cssH, params, signal, onStats, onView, ramp, compiled.query)
+  }
+  return true
+}
+
+function renderBinaryGrid(
+  canvas: HTMLCanvasElement,
+  cssW: number,
+  cssH: number,
+  params: RenderParams,
+  signal: Cancel,
+  onStats: (stats: RenderStats) => void,
+  onView: (view: View) => void,
+  ramp: ReturnType<typeof buildRamp>,
+  n: number,
+  query: BinaryQuery,
+) {
+  const off = document.createElement('canvas')
+  off.width = n
+  off.height = n
+  const octx = off.getContext('2d')
+  if (!octx) return
+  const image = octx.createImageData(n, n)
+  const data = image.data
+  const total = n * n
+  for (let i = 0; i < total; i++) writeRGB(data, i, ramp.off)
+
+  const view = fitGrid(n, cssW, cssH)
+  onView(view)
+  onStats({ cells: total, processed: 0, matches: 0, done: false, ms: 0 })
+
+  const paint = () => {
+    if (signal.cancelled) return
+    octx.putImageData(image, 0, 0)
+    const ctx = prepare(canvas, cssW, cssH)
+    ctx.fillStyle = ramp.stage
+    ctx.fillRect(0, 0, cssW, cssH)
+    ctx.imageSmoothingEnabled = false
+    const dest = n * view.cell
+    if (dest > 0) ctx.drawImage(off, 0, 0, n, n, view.ox, view.oy, dest, dest)
+  }
+
+  const { shape, depth, scheme, invert } = params
+  const alphabet = query.machine.alphabet
+  const split = shape === 'carpet' ? 3 : 2
+  const t0 = performance.now()
+  let processed = 0
+  let matches = 0
+
+  type Node = {
+    level: number
+    col: number
+    row: number
+    q: number
+    seen: boolean
+    next: number
+    digits: string
+  }
+
+  const rootSeen = query.alreadyMatched(query.machine.start)
+  const stack: Node[] = [
+    { level: 0, col: 0, row: 0, q: query.machine.start, seen: rootSeen, next: 0, digits: childDigits(shape, '', scheme) },
+  ]
+
+  const paintNode = (node: Node, matched: boolean, size: number, leaves: number) => {
+    if (matched) matches += leaves
+    processed += leaves
+    if (binaryLit(matched, invert)) fillGridBlock(data, n, node.col, node.row, size, ramp.rgb[BINARY_ACCENT])
+  }
+
+  const childOrigin = (node: Node, digit: string, size: number): { col: number; row: number } => {
+    if (shape === 'carpet') {
+      const d = digit.charCodeAt(0) - 49
+      return { col: node.col + (d % 3) * size, row: node.row + Math.floor(d / 3) * size }
+    }
+    const spec = SQUARE_SCHEMES[scheme]
+    if (digit === spec.TR) return { col: node.col + size, row: node.row }
+    if (digit === spec.BL) return { col: node.col, row: node.row + size }
+    if (digit === spec.BR) return { col: node.col + size, row: node.row + size }
+    return { col: node.col, row: node.row }
+  }
+
+  const step = () => {
+    const frameStart = performance.now()
+    let steps = 0
+    while (stack.length > 0) {
+      const node = stack[stack.length - 1]
+      const remaining = depth - node.level
+      const size = split ** remaining
+      if (node.next === 0) {
+        const prune = query.prune(node.q, remaining, node.seen)
+        if (remaining === 0 || prune !== 'mixed') {
+          paintNode(node, prune === 'all' || (remaining === 0 && query.leafMatched(node.q, node.seen)), size, size * size)
+          stack.pop()
+          steps++
+          if ((steps & 63) === 0 && performance.now() - frameStart > FRAME_MS) break
+          continue
+        }
+      }
+      if (node.next >= node.digits.length) {
+        stack.pop()
+        continue
+      }
+      const digit = node.digits[node.next++]
+      const index = digitIndex(alphabet, digit)
+      const q = query.step(node.q, index)
+      const seen = node.seen || query.alreadyMatched(q)
+      const childSize = size / split
+      const origin = childOrigin(node, digit, childSize)
+      stack.push({
+        level: node.level + 1,
+        col: origin.col,
+        row: origin.row,
+        q,
+        seen,
+        next: 0,
+        digits: childDigits(shape, '', scheme),
+      })
+    }
+    paint()
+    const done = stack.length === 0
+    if (!signal.cancelled) {
+      onStats({ cells: total, processed, matches, done, ms: performance.now() - t0 })
+    }
+    return done
+  }
+
+  if (!step() && !signal.cancelled) {
+    const loop = () => {
+      if (signal.cancelled) return
+      if (!step() && !signal.cancelled) signal.raf = requestAnimationFrame(loop)
+    }
+    signal.raf = requestAnimationFrame(loop)
+  }
+}
+
+function renderBinaryVector(
+  canvas: HTMLCanvasElement,
+  cssW: number,
+  cssH: number,
+  params: RenderParams,
+  signal: Cancel,
+  onStats: (stats: RenderStats) => void,
+  onView: (view: View) => void,
+  ramp: ReturnType<typeof buildRamp>,
+  query: BinaryQuery,
+) {
+  const { shape, depth, scheme, invert } = params
+  const total = cellCount(shape, depth)
+  const view = fitBounds(shapeBounds(shape, depth), cssW, cssH)
+  onView(view)
+
+  const ctx = prepare(canvas, cssW, cssH)
+  ctx.fillStyle = ramp.stage
+  ctx.fillRect(0, 0, cssW, cssH)
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 1
+
+  let processed = 0
+  let matches = 0
+  let lastColor = ''
+  const t0 = performance.now()
+  onStats({ cells: total, processed: 0, matches: 0, done: false, ms: 0 })
+
+  const alphabet = query.machine.alphabet
+  const paintSafe = parentPaintSafe(shape)
+  const tiles =
+    shape === 'hyperbolic'
+      ? new Set(Array.from({ length: total }, (_, i) => hyperbolicIndexAddress(i, depth)))
+      : null
+
+  type Node = {
+    prefix: string
+    q: number
+    seen: boolean
+    next: number
+    digits: string
+    drawn: boolean
+    force: boolean | null
+  }
+
+  const drawAddress = (drawCtx: CanvasRenderingContext2D, address: string, matched: boolean) => {
+    if (matched) matches++
+    processed++
+    const color = binaryLit(matched, invert) ? ramp.css[BINARY_ACCENT] : ramp.offCss
+    if (color !== lastColor) {
+      drawCtx.fillStyle = color
+      drawCtx.strokeStyle = color
+      lastColor = color
+    }
+    const drawable = drawableFor(shape, address, scheme)
+    if (drawable && view.kind === 'math') {
+      trace(drawCtx, view, drawable)
+      drawCtx.fill()
+      drawCtx.stroke()
+    }
+  }
+
+  const rootSeen = query.alreadyMatched(query.machine.start)
+  const stack: Node[] = [
+    {
+      prefix: '',
+      q: query.machine.start,
+      seen: rootSeen,
+      next: 0,
+      digits: childDigits(shape, '', scheme),
+      drawn: false,
+      force: rootSeen ? true : null,
+    },
+  ]
+
+  const step = () => {
+    const frameStart = performance.now()
+    const drawCtx = prepare(canvas, cssW, cssH)
+    drawCtx.lineJoin = 'round'
+    drawCtx.lineWidth = 1
+    let steps = 0
+    while (stack.length > 0) {
+      const node = stack[stack.length - 1]
+
+      if (shape === 'hyperbolic') {
+        if (!node.drawn && node.prefix.length > 0) {
+          const matched = query.leafMatched(node.q, node.seen)
+          drawAddress(drawCtx, node.prefix, matched)
+          node.drawn = true
+          steps++
+          if ((steps & 31) === 0 && performance.now() - frameStart > FRAME_MS) break
+        }
+        if (node.prefix.length >= depth || node.next >= node.digits.length) {
+          stack.pop()
+          continue
+        }
+        const digit = node.digits[node.next++]
+        const child = node.prefix + digit
+        if (tiles && !tiles.has(child)) continue
+        const q = query.step(node.q, digitIndex(alphabet, digit))
+        stack.push({
+          prefix: child,
+          q,
+          seen: node.seen || query.alreadyMatched(q),
+          next: 0,
+          digits: childDigits(shape, child, scheme),
+          drawn: false,
+          force: null,
+        })
+        continue
+      }
+
+      const remaining = depth - node.prefix.length
+      if (node.next === 0 && node.force === null) {
+        const prune = query.prune(node.q, remaining, node.seen)
+        if (remaining === 0) {
+          drawAddress(drawCtx, node.prefix, query.leafMatched(node.q, node.seen))
+          stack.pop()
+          steps++
+          if ((steps & 31) === 0 && performance.now() - frameStart > FRAME_MS) break
+          continue
+        }
+        if (prune !== 'mixed') {
+          const matched = prune === 'all'
+          if (paintSafe && node.prefix.length > 0) {
+            const leaves = leafCount(shape, node.prefix, depth, scheme)
+            if (matched) matches += leaves
+            processed += leaves
+            const color = binaryLit(matched, invert) ? ramp.css[BINARY_ACCENT] : ramp.offCss
+            if (color !== lastColor) {
+              drawCtx.fillStyle = color
+              drawCtx.strokeStyle = color
+              lastColor = color
+            }
+            const drawable = drawableFor(shape, node.prefix, scheme)
+            if (drawable && view.kind === 'math') {
+              trace(drawCtx, view, drawable)
+              drawCtx.fill()
+              drawCtx.stroke()
+            }
+            stack.pop()
+            steps++
+            if ((steps & 31) === 0 && performance.now() - frameStart > FRAME_MS) break
+            continue
+          }
+          node.force = matched
+        }
+      }
+      if (remaining === 0) {
+        drawAddress(drawCtx, node.prefix, node.force ?? query.leafMatched(node.q, node.seen))
+        stack.pop()
+        steps++
+        if ((steps & 31) === 0 && performance.now() - frameStart > FRAME_MS) break
+        continue
+      }
+      if (node.next >= node.digits.length) {
+        stack.pop()
+        continue
+      }
+      const digit = node.digits[node.next++]
+      const prefix = node.prefix + digit
+      const q = node.force === null ? query.step(node.q, digitIndex(alphabet, digit)) : node.q
+      stack.push({
+        prefix,
+        q,
+        seen: node.force === null ? node.seen || query.alreadyMatched(q) : node.seen,
+        next: 0,
+        digits: childDigits(shape, prefix, scheme),
+        drawn: false,
+        force: node.force,
+      })
+    }
+    const done = stack.length === 0
+    if (!signal.cancelled) {
+      onStats({
+        cells: total,
+        processed,
+        matches,
+        done,
+        ms: performance.now() - t0,
+      })
+    }
+    return done
+  }
+
+  if (!step() && !signal.cancelled) {
+    const loop = () => {
+      if (signal.cancelled) return
+      if (!step() && !signal.cancelled) signal.raf = requestAnimationFrame(loop)
+    }
+    signal.raf = requestAnimationFrame(loop)
   }
 }
 
