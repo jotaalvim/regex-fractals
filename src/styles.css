@@ -327,9 +327,9 @@ button.texty {
 .mode-tip {
   position: fixed;
   z-index: 80;
-  width: min(240px, calc(100vw - 16px));
+  width: min(320px, calc(100vw - 16px));
   margin: 0;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--line-strong);
   background: var(--bg-elev);
@@ -338,6 +338,31 @@ button.texty {
   font-size: 0.84rem;
   line-height: 1.4;
   text-align: left;
+}
+.mode-tip-copy { margin: 0; }
+.mode-tip-example {
+  margin: 8px 0 0;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.mode-tip-example span {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--heading);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.mode-tip-example code {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text);
 }
 .seg button { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .seg small { font-family: var(--mono); font-size: 0.75rem; opacity: 0.8; }
@@ -657,7 +682,7 @@ button.texty {
 .gallery-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 100;
   display: grid;
   place-items: center;
   padding: 20px;

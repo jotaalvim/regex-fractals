@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PALETTE_ORDER, paletteName, paletteTheme } from '../color'
 import { compileDistance, distanceOfAddress } from '../editDistance'
@@ -23,31 +23,56 @@ import { Gallery } from './Gallery'
 import { Stage } from './Stage'
 import type { GalleryEntry } from '../gallery/catalog'
 
-const MODES: { id: ColorMode; label: string; hint: string }[] = [
+const MODES: { id: ColorMode; label: string; hint: string; example: ReactNode }[] = [
   {
     id: 'capture',
     label: 'Capture groups',
-    hint: 'The first capture group picks the color. With no groups, every match uses one ink.',
+    hint: 'Looks at the first pair of parentheses that captured text, and uses that text to pick the color. One digit lands on a fixed place on the palette. A longer capture is mixed into a palette position. If the pattern has no groups, every match uses the same ink.',
+    example: (
+      <>
+        With <code>(.)\1</code>, <code>1123</code> captures <code>1</code> and <code>1221</code> captures <code>2</code>, so those two cells get different colors. <code>1234</code> does not match and stays in the background.
+      </>
+    ),
   },
   {
     id: 'length',
     label: 'Match length',
-    hint: 'Color follows how much of the address the match consumes.',
+    hint: 'Colors a match by how many digits it covers, compared with the full address. A match that covers more of the address sits further along the palette.',
+    example: (
+      <>
+        With <code>2+</code>, <code>1234</code> matches only <code>2</code> (1 of 4 digits), while <code>2222</code> matches all four digits, so <code>2222</code> is brighter.
+      </>
+    ),
   },
   {
     id: 'index',
     label: 'Match index',
-    hint: 'Color follows where in the address the match begins.',
+    hint: 'Colors a match by where it starts in the address. A match at the first digit sits at the dark end of the palette. A match that starts later sits further along.',
+    example: (
+      <>
+        With <code>12</code>, <code>1234</code> matches at the first digit and <code>3412</code> matches at the third digit, so they get different colors even though both matches are <code>12</code>.
+      </>
+    ),
   },
   {
     id: 'binary',
     label: 'Binary',
-    hint: 'Every match uses the same ink.',
+    hint: 'Uses one ink for every cell that matches. Two matching addresses always get the same color. A cell that does not match stays in the background.',
+    example: (
+      <>
+        With <code>2</code>, both <code>1234</code> and <code>2211</code> light up in that one color, while <code>1111</code> stays in the background.
+      </>
+    ),
   },
   {
     id: 'distance',
     label: 'Edit distance',
-    hint: 'Digits you would change for the address to match. 0 sits at the bright end of the palette, and larger counts run the other way. Invert swaps those ends.',
+    hint: 'Colors every cell by how many digits you would need to change for its address to match. A cell that already matches is brightest. Each extra change moves the color toward the other end of the palette. Invert swaps those ends.',
+    example: (
+      <>
+        With <code>^[123]*$</code>, <code>1231</code> already matches, so it is brightest. <code>1234</code> needs one change, so it is dimmer. <code>4444</code> needs four changes and sits near the far end.
+      </>
+    ),
   },
 ]
 
@@ -124,7 +149,7 @@ export function App() {
   const compiled = useMemo(() => compileRegex(pattern), [pattern])
   const re = compiled.ok ? compiled.re : null
   const colors = paletteTheme(palette, theme)
-  const shown = galleryOpen ? locked : (locked ?? hover)
+  const shown = galleryOpen ? null : (locked ?? hover)
 
   const inspection = useMemo<Inspection | null>(() => {
     if (!shown || !compiled.ok) return null
@@ -462,39 +487,41 @@ export function App() {
             progress={progress}
             canvasRef={canvasRef}
           />
-          <div className="readout">
-            <Inspector
-              address={shown}
-              locked={locked !== null}
-              inspection={inspection}
-              invalid={!compiled.ok}
-              editDistance={mode === 'distance' && distanceInfo?.ok ? editDistance : null}
-              editImpossible={mode === 'distance' && !!distanceInfo?.ok && distanceInfo.impossible}
-              onRelease={() => setLocked(null)}
-            />
-            <div className="stats" aria-label="Render statistics">
-              <span>
-                <b>{stats.cells.toLocaleString('en-US')}</b> cells
-              </span>
-              <span>
-                <b>{stats.matches.toLocaleString('en-US')}</b> matches
-              </span>
-              <span title={stats.done ? 'Share of all cells' : 'Share of cells evaluated so far'}>
-                <b>{percent}</b>
-              </span>
-              <span>
-                {stats.done ? (
-                  <>
-                    <b>{formatMs(stats.ms)}</b> ms
-                  </>
-                ) : compiled.ok ? (
-                  <em className="live">rendering</em>
-                ) : (
-                  <em>paused</em>
-                )}
-              </span>
+          {!galleryOpen && (
+            <div className="readout">
+              <Inspector
+                address={shown}
+                locked={locked !== null}
+                inspection={inspection}
+                invalid={!compiled.ok}
+                editDistance={mode === 'distance' && distanceInfo?.ok ? editDistance : null}
+                editImpossible={mode === 'distance' && !!distanceInfo?.ok && distanceInfo.impossible}
+                onRelease={() => setLocked(null)}
+              />
+              <div className="stats" aria-label="Render statistics">
+                <span>
+                  <b>{stats.cells.toLocaleString('en-US')}</b> cells
+                </span>
+                <span>
+                  <b>{stats.matches.toLocaleString('en-US')}</b> matches
+                </span>
+                <span title={stats.done ? 'Share of all cells' : 'Share of cells evaluated so far'}>
+                  <b>{percent}</b>
+                </span>
+                <span>
+                  {stats.done ? (
+                    <>
+                      <b>{formatMs(stats.ms)}</b> ms
+                    </>
+                  ) : compiled.ok ? (
+                    <em className="live">rendering</em>
+                  ) : (
+                    <em>paused</em>
+                  )}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
           <p className="sr-only" role="status">
             {stats.done
               ? `${stats.matches.toLocaleString('en-US')} of ${stats.cells.toLocaleString('en-US')} cells match, rendered in ${Math.round(stats.ms)} milliseconds.`
@@ -794,10 +821,11 @@ function ModeButton({
   on: boolean
   onPick: () => void
 }) {
-  const badgeRef = useRef<HTMLSpanElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const tipRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const hideTimer = useRef(0)
+  const tipId = `rf-mode-tip-${item.id}`
 
   function show() {
     window.clearTimeout(hideTimer.current)
@@ -822,15 +850,18 @@ function ModeButton({
 
   useLayoutEffect(() => {
     if (!open) return
-    const badge = badgeRef.current
+    const buttonEl = buttonRef.current
     const tip = tipRef.current
-    if (!badge || !tip) return
+    if (!buttonEl || !tip) return
     const place = () => {
-      const anchor = badge.getBoundingClientRect()
-      const button = badge.closest('button')?.getBoundingClientRect() ?? anchor
+      const button = buttonEl.getBoundingClientRect()
       const margin = 8
       const width = tip.offsetWidth
       const height = tip.offsetHeight
+      const clamp = (left: number, top: number) => ({
+        left: Math.max(margin, Math.min(left, window.innerWidth - width - margin)),
+        top: Math.max(margin, Math.min(top, window.innerHeight - height - margin)),
+      })
       const fits = (left: number, top: number) =>
         left >= margin && top >= margin && left + width <= window.innerWidth - margin && top + height <= window.innerHeight - margin
       const coversButton = (left: number, top: number) => {
@@ -839,25 +870,26 @@ function ModeButton({
         return overlapW * overlapH > 24
       }
       const ok = (left: number, top: number) => fits(left, top) && !coversButton(left, top)
-      const sideRight = badge.closest('.side')?.getBoundingClientRect().right ?? anchor.right
+      const sideRight = buttonEl.closest('.side')?.getBoundingClientRect().right ?? button.right
+      const centeredTop = button.top + (button.height - height) / 2
 
-      let left = Math.max(anchor.right + 8, sideRight + 8)
-      let top = anchor.top + (anchor.height - height) / 2
-      if (!ok(left, top)) {
-        left = anchor.left - width - 8
-        top = anchor.top + (anchor.height - height) / 2
+      const candidates = [
+        { left: sideRight + 8, top: centeredTop },
+        { left: button.left - width - 8, top: centeredTop },
+        { left: Math.min(Math.max(margin, button.left), window.innerWidth - width - margin), top: button.bottom + 6 },
+        { left: Math.min(Math.max(margin, button.left), window.innerWidth - width - margin), top: button.top - height - 6 },
+      ]
+
+      let chosen = clamp(candidates[0].left, candidates[0].top)
+      for (const candidate of candidates) {
+        const next = clamp(candidate.left, candidate.top)
+        if (ok(next.left, next.top)) {
+          chosen = next
+          break
+        }
       }
-      if (!ok(left, top)) {
-        left = Math.min(Math.max(margin, button.right - width), window.innerWidth - width - margin)
-        top = button.bottom + 6
-      }
-      if (!ok(left, top)) {
-        top = button.top - height - 6
-      }
-      left = Math.max(margin, Math.min(left, window.innerWidth - width - margin))
-      top = Math.max(margin, Math.min(top, window.innerHeight - height - margin))
-      tip.style.left = `${left}px`
-      tip.style.top = `${top}px`
+      tip.style.left = `${chosen.left}px`
+      tip.style.top = `${chosen.top}px`
     }
     place()
     window.addEventListener('resize', place)
@@ -869,31 +901,38 @@ function ModeButton({
   }, [open])
 
   return (
-    <button type="button" role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={onPick}>
+    <button
+      ref={buttonRef}
+      type="button"
+      role="radio"
+      aria-checked={on}
+      aria-describedby={open ? tipId : undefined}
+      className={on ? 'on' : ''}
+      onClick={onPick}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+    >
       <span className="mode-label">{item.label}</span>
-      <span
-        ref={badgeRef}
-        className="mode-info"
-        tabIndex={0}
-        role="note"
-        aria-label={item.hint}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
-      >
+      <span className="mode-info" aria-hidden="true">
         !
       </span>
       {open &&
         createPortal(
           <div
             ref={tipRef}
+            id={tipId}
             className="mode-tip"
             role="tooltip"
             onMouseEnter={show}
             onMouseLeave={hide}
           >
-            {item.hint}
+            <p className="mode-tip-copy">{item.hint}</p>
+            <p className="mode-tip-example">
+              <span>Example</span>
+              {item.example}
+            </p>
           </div>,
           document.body,
         )}

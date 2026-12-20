@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { GALLERY, type GalleryEntry } from '../gallery/catalog'
 import { renderSquareThumb } from '../gallery/thumb'
 import type { ColorMode, PaletteId, ThemeName } from '../types'
@@ -67,67 +68,69 @@ export function Gallery({ palette, theme, onLoad, onOpenChange }: Props) {
       >
         Gallery
       </button>
-      {open && (
-        <div
-          className="gallery-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              changeOpen(false)
-              buttonRef.current?.focus()
-            }
-          }}
-        >
+      {open &&
+        createPortal(
           <div
-            className="gallery-panel"
-            id="gallery-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gallery-title"
+            className="gallery-backdrop"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                changeOpen(false)
+                buttonRef.current?.focus()
+              }
+            }}
           >
-            <header className="gallery-bar">
-              <div>
-                <h2 id="gallery-title">Gallery</h2>
-                <p>
-                  {live} patterns from around the web
-                  {unsupported > 0 ? `, ${unsupported} unsupported` : ''}. Squares, reading order.
-                  {query ? ` Showing ${entries.length}.` : ''}
-                </p>
+            <div
+              className="gallery-panel"
+              id="gallery-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="gallery-title"
+            >
+              <header className="gallery-bar">
+                <div>
+                  <h2 id="gallery-title">Gallery</h2>
+                  <p>
+                    {live} patterns from around the web
+                    {unsupported > 0 ? `, ${unsupported} unsupported` : ''}. Squares, reading order.
+                    {query ? ` Showing ${entries.length}.` : ''}
+                  </p>
+                </div>
+                <button type="button" onClick={() => { changeOpen(false); buttonRef.current?.focus() }}>
+                  Close
+                </button>
+              </header>
+              <label className="gallery-search">
+                <span className="sr-only">Search patterns</span>
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={query}
+                  placeholder="Search regex, author, or name"
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <div className="gallery-scroll" ref={scrollerRef}>
+                {entries.length === 0 ? (
+                  <p className="gallery-empty">No patterns match that search.</p>
+                ) : (
+                  <ul className="gallery-grid">
+                    {entries.map((entry) => (
+                      <ThumbCard
+                        key={entry.id}
+                        entry={entry}
+                        palette={palette}
+                        theme={theme}
+                        rootRef={scrollerRef}
+                        onLoad={load}
+                      />
+                    ))}
+                  </ul>
+                )}
               </div>
-              <button type="button" onClick={() => { changeOpen(false); buttonRef.current?.focus() }}>
-                Close
-              </button>
-            </header>
-            <label className="gallery-search">
-              <span className="sr-only">Search patterns</span>
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                placeholder="Search regex, author, or name"
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <div className="gallery-scroll" ref={scrollerRef}>
-              {entries.length === 0 ? (
-                <p className="gallery-empty">No patterns match that search.</p>
-              ) : (
-                <ul className="gallery-grid">
-                  {entries.map((entry) => (
-                    <ThumbCard
-                      key={entry.id}
-                      entry={entry}
-                      palette={palette}
-                      theme={theme}
-                      rootRef={scrollerRef}
-                      onLoad={load}
-                    />
-                  ))}
-                </ul>
-              )}
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   )
 }
