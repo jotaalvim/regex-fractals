@@ -110,14 +110,14 @@ export function Stage({
     const overlay = overlayRef.current
     const view = viewRef.current
     if (!overlay || size.w < 2 || size.h < 2) return
-    const address = locked ?? hoverRef.current
+    const address = hoverSuspended ? null : (locked ?? hoverRef.current)
     if (!view) {
       const ctx = overlay.getContext('2d')
       if (ctx) ctx.clearRect(0, 0, overlay.width, overlay.height)
       return
     }
     paintHighlight(overlay, view, size.w, size.h, { shape, depth, scheme, theme, address })
-  }, [depth, locked, scheme, shape, size.h, size.w, theme, viewTick])
+  }, [depth, hoverSuspended, locked, scheme, shape, size.h, size.w, theme, viewTick])
 
   function pointOf(event: { clientX: number; clientY: number }) {
     const rect = wrapRef.current?.getBoundingClientRect()
@@ -133,7 +133,7 @@ export function Stage({
   }
 
   useLayoutEffect(() => {
-    if (!hoverSuspended || locked) return
+    if (!hoverSuspended) return
     hoverRef.current = null
     onHover(null)
     const overlay = overlayRef.current
@@ -145,7 +145,7 @@ export function Stage({
       return
     }
     paintHighlight(overlay, view, size.w, size.h, { shape, depth, scheme, theme, address: null })
-  }, [depth, hoverSuspended, locked, onHover, scheme, shape, size.h, size.w, theme])
+  }, [depth, hoverSuspended, onHover, scheme, shape, size.h, size.w, theme])
 
   function move(event: React.PointerEvent) {
     if (locked || hoverSuspended) return
